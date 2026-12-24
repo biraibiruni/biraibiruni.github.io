@@ -1,0 +1,432 @@
+document.addEventListener("DOMContentLoaded", () => {
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const icon = n => `<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
+const put = (s, list, fn) => { $(s).innerHTML = list.map(fn).join(""); };
+// Fotoğrafı olmayan arşiv kartları: kategoriye göre renk ve ikon
+const CAT_LOOK = { "Gezi": ["gezi", "compass"], "Zirve": ["zirve", "mic"], "Eğitim": ["egitim", "book"], "Kariyer": ["kariyer", "case"], "Tanıtım": ["tanitim", "users"] };
+const catArt = cat => { const [tone, ic] = CAT_LOOK[cat] || ["egitim", "cal"]; return `<span class="cat-art cat-${tone}">${icon(ic)}</span>`; };
+const pic = (img, text, extra = "") => `<div class="pic ${extra}">${img ? `<img src="${img}" alt="">` : text}</div>`;
+
+// Görsellerde sağ tık menüsünü ve sürüklemeyi engelle (sonradan eklenen görseller dahil)
+["contextmenu", "dragstart"].forEach(type => document.addEventListener(type, e => {
+  if (e.target.tagName === "IMG") e.preventDefault();
+}));
+
+// Metin seçimi: yazı alanları dışında engelle (hedef düz metin düğümü de olabilir)
+document.addEventListener("selectstart", e => {
+  const el = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+  if (!el?.closest('input, textarea, [contenteditable="true"]')) e.preventDefault();
+});
+
+// Pencereler: yumuşak açılış ve kapanış (tüm <dialog>'lar bu iki fonksiyonu kullanır)
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const closeTimers = new WeakMap();
+function openDlg(d) {
+  clearTimeout(closeTimers.get(d));
+  if (!d.open) d.showModal();
+  // Tarayıcı ilk odağı kırmızı düğmeye verirse halka takılı kalır; odağı pencerenin kendisine al
+  if (document.activeElement?.classList.contains("x-close")) { d.tabIndex = -1; d.focus({ preventScroll: true }); }
+  void d.offsetWidth; // başlangıç durumunu uygulat ki geçiş çalışsın
+  d.classList.add("is-open");
+}
+function closeDlg(d) {
+  if (!d.open) return;
+  clearTimeout(closeTimers.get(d));
+  d.classList.remove("is-open");
+  closeTimers.set(d, setTimeout(() => d.close(), reduceMotion.matches ? 0 : 280));
+}
+// Tüm pencereler aynı dört yolla ve aynı animasyonla kapanır: kırmızı düğme, arka plan, Escape, "Kapat"
+const outside = (d, ev) => {
+  const r = d.getBoundingClientRect();
+  return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+};
+$$("dialog").forEach(d => {
+  let downOutside = false; // içeride başlayıp dışarıda biten sürükleme pencereyi kapatmasın
+  d.addEventListener("pointerdown", ev => { downOutside = ev.target === d && outside(d, ev); });
+  d.addEventListener("click", ev => {
+    // Konum kontrolü: kaydırma çubuğuna tıklamak arka plan sayılmaz
+    if (ev.target.closest("[data-close]") || (downOutside && ev.target === d && outside(d, ev))) closeDlg(d);
+    downOutside = false;
+  });
+  d.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.preventDefault(); closeDlg(d); } });
+  d.addEventListener("cancel", e => { e.preventDefault(); closeDlg(d); });
+  d.addEventListener("submit", e => { e.preventDefault(); closeDlg(d); }); // "Kapat" formu
+  d.addEventListener("close", () => { if (!d.open) d.classList.remove("is-open"); });
+});
+
+// Ortak görsel hata yakalayıcı: konsola yazar, sonra temiz yedeği gösterir
+function watch(img, fallback) {
+  const fail = () => {
+    console.warn("Görsel yüklenemedi:", img.src);
+    if (img.isConnected) fallback(img);
+  };
+  if (img.complete && !img.naturalWidth) fail(); else img.addEventListener("error", fail, { once: true });
+}
+const avatar = name => `<span class="ava" aria-hidden="true">${initials(name)}</span>`;
+
+// Logo yüklenemezse kırık görsel yerine "BirAI" yazısı
+$$("img.logo").forEach(img => {
+  watch(img, () => { const s = document.createElement("span"); s.innerHTML = '<svg class="logo" viewBox="0 0 24 24" role="img" aria-label="BirAI"><path d="M12 2q2 8 10 10-8 2-10 10-2-8-10-10 8-2 10-10z" fill="#1062BD"/></svg>'; img.replaceWith(s.firstChild); });
+});
+
+// Hero slaytı: 4 saniyede bir crossfade, fare üzerindeyken durur
+const slideBox = $("#slides"), dotBox = $("#dots");
+let slides = [], slide = 0, slideTimer, slidePaused = false;
+function showSlide(i) {
+  slide = i;
+  slides.forEach((s, j) => {
+    s.img.classList.toggle("on", j === i);
+    s.img.setAttribute("aria-hidden", j !== i);
+    s.dot.setAttribute("aria-current", j === i);
+  });
+}
+function nextSlide() {
+  // Henüz yüklenmemiş fotoğrafları atlar, boş kare görünmez
+  for (let step = 1; step < slides.length; step++) {
+    const j = (slide + step) % slides.length;
+    if (slides[j].img.naturalWidth) return showSlide(j);
+  }
+}
+function playSlides() {
+  clearInterval(slideTimer);
+  if (!slidePaused && slides.length > 1) slideTimer = setInterval(nextSlide, 4000);
+}
+function removeSlide(item) {
+  const i = slides.indexOf(item);
+  slides.splice(i, 1);
+  item.img.remove(); item.dot.remove();
+  dotBox.hidden = slides.length < 2;
+  if (!slides.length) {
+    clearInterval(slideTimer);
+    slideBox.innerHTML = `<div class="ph">${icon("photo")}<span>Görsel yüklenemedi</span></div>`;
+    return;
+  }
+  showSlide(i < slide ? slide - 1 : slide % slides.length);
+  playSlides();
+}
+const heroList = BIRAI_DATA.heroImages?.length ? BIRAI_DATA.heroImages : [BIRAI_DATA.images.hero];
+slides = heroList.map((src, i) => {
+  const img = document.createElement("img"), dot = document.createElement("button");
+  img.src = src; img.alt = `BirAI ekip ve etkinlik fotoğrafı ${i + 1}`;
+  dot.type = "button"; dot.setAttribute("aria-label", `Fotoğraf ${i + 1}`);
+  const item = { img, dot };
+  dot.addEventListener("click", () => { showSlide(slides.indexOf(item)); playSlides(); });
+  slideBox.append(img); dotBox.append(dot);
+  return item;
+});
+dotBox.hidden = slides.length < 2;
+showSlide(0);
+[...slides].forEach(item => watch(item.img, () => removeSlide(item)));
+const heroWin = slideBox.closest(".win");
+heroWin.addEventListener("mouseenter", () => { slidePaused = true; playSlides(); });
+heroWin.addEventListener("mouseleave", () => { slidePaused = false; playSlides(); });
+playSlides();
+
+Object.entries(BIRAI_DATA.socialNames).forEach(([k, v]) => { $(`[data-name="${k}"]`).textContent = v; });
+$("#manifesto").textContent = BIRAI_DATA.manifesto;
+put("#stats", BIRAI_DATA.stats, ([v, l]) => `<div><b>${v}</b><span class="mono">${l}</span></div>`);
+put("#pillars", BIRAI_DATA.pillars, ([t, d], i) => `<div class="card"><span class="num mono">0${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`);
+// Hero başlığı: her görünür olduğunda yeniden oynar (unobserve yok)
+const title = $("h1");
+if (title && "IntersectionObserver" in window) {
+  title.classList.add("reveal");
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) title.classList.remove("is-visible");
+    else if (entry.intersectionRatio >= 0.3) title.classList.add("is-visible");
+  }, { threshold: [0, 0.3], rootMargin: "-70px 0px 0px" }).observe(title);
+}
+
+// Sistem Monitörü: görünür olunca 0'dan sayar, ekrandan çıkınca sıfırlanır
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const DURATION = 1400;
+  const TYPE_DELAY = 130; // harf arası (ms)
+  const counters = [], words = [];
+  $$("#stats b").forEach(el => {
+    const text = el.textContent.trim();
+    if (/^[\d.]+\+$/.test(text)) counters.push({ el, target: Number(text.replace(/\D/g, "")) });
+    else words.push({ el, letters: Array.from(text) });
+  });
+  const draw = progress => counters.forEach(({ el, target }) => {
+    el.textContent = Math.round(target * progress).toLocaleString("tr-TR") + "+";
+  });
+  // Yazılmamış harfler görünmez olarak yerinde durur; yazı ortada kaymaz, kutu zıplamaz
+  const type = count => words.forEach(({ el, letters }) => {
+    const rest = document.createElement("i");
+    rest.className = "rest";
+    rest.textContent = letters.slice(count).join("");
+    el.replaceChildren(letters.slice(0, count).join(""), rest);
+  });
+  const longest = Math.max(0, ...words.map(w => w.letters.length));
+  let frame = 0, typeTimer, playing = false;
+  const reset = () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(typeTimer);
+    playing = false;
+    draw(0);
+    type(0);
+  };
+  const play = () => {
+    playing = true;
+    let count = 0;
+    const typeNext = () => {
+      type(++count);
+      if (count < longest) typeTimer = setTimeout(typeNext, TYPE_DELAY);
+    };
+    if (longest) typeTimer = setTimeout(typeNext, TYPE_DELAY);
+    let start;
+    const tick = now => {
+      start ??= now;
+      const t = Math.min((now - start) / DURATION, 1);
+      draw(1 - (1 - t) ** 3); // ease-out
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  reset();
+  // unobserve yok: her görünüşte yeniden oynar. Üstteki 70px yapışkan menünün altında kalır.
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) reset();
+    else if (!playing && entry.intersectionRatio >= 0.3) play();
+  }, { threshold: [0, 0.3], rootMargin: "-70px 0px 0px" }).observe($("#stats"));
+}
+const initials = n => n.split(" ").map(w => w[0]).join("");
+const coreNames = new Set(BIRAI_DATA.coreTeam.map(m => m.name));
+const others = new Set(BIRAI_DATA.departments.flatMap(d => d.members.map(m => m.name)).filter(n => !coreNames.has(n))).size;
+put("#team", BIRAI_DATA.coreTeam, m => `<div class="card member">${pic(m.photo, `<span class="orb">${initials(m.name)}</span>`, "portrait")}<h3 class="text-lg font-bold">${m.name}</h3><p class="meta role text-sm font-semibold">${icon("case")}<span>${m.role}</span></p><p class="meta text-xs text-slate-500">${icon("cap")}<span>${m.dept}</span></p></div>`);
+$$("#team .portrait img").forEach(img => watch(img, el => {
+  el.outerHTML = `<span class="orb">${initials(el.closest(".member").querySelector("h3").textContent)}</span>`;
+}));
+$("#team").insertAdjacentHTML("beforeend", `<button type="button" class="card more-team" id="open-team" aria-haspopup="dialog"><span class="orb">+${others}</span><strong>Daha Fazla</strong><span class="btn aqua">Tüm Ekibi Gör</span></button>`);
+// Departman penceresi: solda ad + rol, sağda bölüm · sınıf. "Üye" rozetsiz, soluk yazılır
+const memberRow = m => `<li><span class="m-who"><b>${m.name}</b><span class="${m.role === "Üye" ? "m-tag" : "m-role"}">${m.role}</span></span><span class="m-dept">${m.dept.replace("•", "·")}</span></li>`;
+put("#departments", BIRAI_DATA.departments, (d, i) => {
+  const members = i === 0 ? [...BIRAI_DATA.coreTeam, ...d.members] : d.members;
+  return `<div class="dept${i ? "" : " open"}"><button type="button" class="d-head" id="d-head-${i}" aria-expanded="${!i}" aria-controls="d-body-${i}">${icon("next")}<span class="d-name">${d.name}</span><span class="count">${members.length}</span></button><div class="d-body" id="d-body-${i}" role="region" aria-labelledby="d-head-${i}"><ul>${members.map(memberRow).join("")}</ul></div></div>`;
+});
+// Akordiyon: aynı anda tek departman açık kalır
+$("#departments").addEventListener("click", ev => {
+  const head = ev.target.closest(".d-head");
+  if (!head) return;
+  const willOpen = !head.parentElement.classList.contains("open");
+  $$("#departments .dept").forEach(dept => {
+    const on = willOpen && dept === head.parentElement;
+    dept.classList.toggle("open", on);
+    dept.firstElementChild.setAttribute("aria-expanded", on);
+  });
+});
+const teamModal = $("#team-modal");
+$("#open-team").addEventListener("click", () => openDlg(teamModal));
+// İletişim linkleri data.js'ten bağlanır
+$$("a[data-link]").forEach(el => {
+  const url = BIRAI_DATA.links[el.dataset.link];
+  if (url) { el.href = url; el.target = "_blank"; el.rel = "noopener noreferrer"; }
+});
+$$("a[data-mail]").forEach(el => { el.href = "mailto:" + BIRAI_DATA.email; });
+$("#email").textContent = BIRAI_DATA.email;
+
+const state = { upcoming: "Tümü", past: "Tümü" };
+const LIMIT = 6;
+let expanded = false;
+function render(k) {
+  const list = BIRAI_DATA[k].map((e, i) => ({ ...e, i }))
+    .filter(e => state[k] === "Tümü" || e.cat === state[k]);
+  const shown = k === "past" && !expanded ? list.slice(0, LIMIT) : list;
+  if (k === "past") {
+    const more = $("#more");
+    more.hidden = list.length <= LIMIT;
+    more.textContent = expanded ? "Daha Az Göster" : "Daha Fazla Göster";
+    more.setAttribute("aria-expanded", expanded);
+  }
+  put("#" + k, shown, e => `<article class="card ev${k === "past" ? " clickable" : ""}"${k === "past" ? ` data-past="${e.i}"` : ""}><span class="status mono">${e.date}</span>${k === "past" ? pic(e.img || e.images?.[0], catArt(e.cat)) : ""}<span class="mono">${icon("cal")}${e.cat}</span><h3>${e.title}</h3><p>${e.desc}</p><p class="place">${e.place ? icon("pin") + e.place : ""}</p>${k === "upcoming" ? `<button class="btn aqua" data-event="${e.i}">Detaylar ${icon("next")}</button>` : `<button type="button" class="ev-open" aria-haspopup="dialog">Fotoğrafları &amp; Detayları Gör ${icon("next")}</button>`}</article>`);
+  $$(`#${k} .pic img`).forEach(img => watch(img, el => { el.outerHTML = catArt(BIRAI_DATA[k][el.closest("[data-past]").dataset.past].cat); }));
+  const empty = !list.length;
+  if (empty) $("#" + k).innerHTML = k === "upcoming" ? "" : "<p>Bu seçime uygun kayıt yok. Başka bir kategori deneyin.</p>";
+  // Yaklaşan programın sonunda öneri kartı; kategori boşsa tek başına, ortada durur
+  if (k === "upcoming") {
+    const subject = encodeURIComponent("Etkinlik / konuşmacı önerisi");
+    $("#upcoming").insertAdjacentHTML("beforeend", `<a class="idea${empty ? " is-empty" : ""}" href="mailto:${BIRAI_DATA.email}?subject=${subject}">${empty ? `<small>Bu kategoride henüz planlanan etkinlik yok.</small>` : ""}<span class="idea-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><strong>Sıradaki Sayfa Boş.</strong><span>Bir sonraki fikri birlikte yazalım.</span><em>Bize yaz ${icon("next")}</em></a>`);
+  }
+}
+// Kategori geçişi: eski kartlar 150ms'de söner, yenileri aşağıdan süzülür
+const swapTimers = {};
+function swap(k) {
+  clearTimeout(swapTimers[k]);
+  if (reduceMotion.matches) return render(k);
+  const box = $("#" + k);
+  box.classList.add("fading");
+  swapTimers[k] = setTimeout(() => {
+    render(k);
+    box.classList.remove("fading");
+    [...box.children].forEach(el => {
+      el.classList.add("swap-in");
+      el.addEventListener("animationend", () => el.classList.remove("swap-in"), { once: true });
+    });
+  }, 150);
+}
+$$("[data-filter]").forEach(box => {
+  const k = box.dataset.filter;
+  (k === "upcoming"
+    ? ["Tümü","Program","Eğitim","Zirve","Gezi","Kariyer"]
+    : ["Tümü","Eğitim","Zirve","Gezi","Kariyer","Tanıtım"]).forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "f" + (i ? "" : " on"); b.textContent = c; b.setAttribute("aria-pressed", !i);
+    b.addEventListener("click", () => {
+      if (state[k] === c) return; // aynı sekmeye tekrar basınca yanıp sönmesin
+      state[k] = c;
+      if (k === "past") expanded = false;
+      [...box.children].forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      swap(k);
+    });
+    box.append(b);
+  });
+  render(k);
+});
+$("#more").addEventListener("click", () => {
+  expanded = !expanded;
+  render("past");
+  if (!expanded) return $("#more").scrollIntoView({ block: "nearest" });
+  // Yeni gelen kartlar sırayla aşağıdan yukarı belirir
+  $$("#past .ev").slice(LIMIT).forEach((card, i) => {
+    card.style.animationDelay = `${i * 80}ms`;
+    card.classList.add("enter");
+    card.addEventListener("animationend", () => { card.classList.remove("enter"); card.style.animationDelay = ""; }, { once: true });
+  });
+});
+
+// Etkinlik detay penceresi
+const evModal = $("#event-modal");
+let photos = [], current = 0, evTitle = "";
+const placeholder = text => `<div class="ph">${icon("photo")}<span>${text}</span></div>`;
+function showPhoto(i) {
+  const n = photos.length;
+  current = n ? (i + n) % n : 0;
+  $("#g-stage").innerHTML = n ? `<img src="${photos[current]}" alt="${evTitle} fotoğrafı ${current + 1}">` : placeholder("Fotoğraflar henüz eklenmedi");
+  const img = $("#g-stage img");
+  if (img) watch(img, () => { $("#g-stage").innerHTML = placeholder("Bu fotoğraf yüklenemedi"); });
+  $("#g-count").textContent = `${current + 1}/${n}`;
+  $$("#g-thumbs button").forEach((b, j) => b.setAttribute("aria-current", j === current));
+  $("#g-thumbs button[aria-current=true]")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
+function openEvent(e) {
+  photos = e.images || []; evTitle = e.title;
+  $("#g-bar").hidden = photos.length < 2;
+  $("#g-thumbs").hidden = photos.length < 2;
+  put("#g-thumbs", photos, (src, i) => `<button type="button" data-photo="${i}" aria-label="Fotoğraf ${i + 1}"><img src="${src}" alt=""></button>`);
+  $$("#g-thumbs img").forEach(img => watch(img, el => { el.outerHTML = icon("photo"); }));
+  showPhoto(0);
+  put("#e-badges", [["cal", e.date], ["users", e.participants], ["tag", e.cat]].filter(b => b[1]), ([n, t]) => `<span class="pill">${icon(n)}${t}</span>`);
+  $("#e-title").textContent = e.title;
+  $("#e-sub").textContent = e.subtitle || e.desc;
+  $("#e-place").innerHTML = e.place ? icon("pin") + e.place : "";
+  $("#e-summary").textContent = e.summary || e.desc;
+  $("#e-high-box").hidden = !e.highlights?.length;
+  put("#e-high", e.highlights || [], h => `<li>${icon("check")}<span>${h}</span></li>`);
+  $("#e-speak-box").hidden = !e.speakers?.length;
+  put("#e-speakers", e.speakers || [], s => `<li>${s.photo ? `<img class="ava" src="${s.photo}" data-name="${s.name}" alt="">` : avatar(s.name)}<span class="who"><b>${s.name}</b>${s.role ? `<small>${s.role}</small>` : ""}</span>${s.linkedin ? `<a href="${s.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} LinkedIn profili">${icon("linkedin")}</a>` : ""}</li>`);
+  // Fotoğraf yüklenemezse baş harf avatarına dön
+  $$("#e-speakers img.ava").forEach(img => watch(img, el => { el.outerHTML = avatar(el.dataset.name); }));
+  openDlg(evModal);
+  evModal.scrollTop = 0;
+}
+$("#past").addEventListener("click", ev => {
+  const card = ev.target.closest("[data-past]");
+  if (card) openEvent(BIRAI_DATA.past[card.dataset.past]);
+});
+$("#g-prev").addEventListener("click", () => showPhoto(current - 1));
+$("#g-next").addEventListener("click", () => showPhoto(current + 1));
+$("#g-thumbs").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-photo]");
+  if (b) showPhoto(+b.dataset.photo);
+});
+evModal.addEventListener("keydown", ev => {
+  if (photos.length < 2 || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
+  ev.preventDefault();
+  showPhoto(current + (ev.key === "ArrowLeft" ? -1 : 1));
+});
+
+function openModal(title, text, link, meta) {
+  $("#mtitle").textContent = title; $("#mtext").textContent = text;
+  // Rozet ve konum satırı yalnızca etkinlik bilgisinde görünür
+  $("#mmeta").hidden = !meta;
+  if (meta) {
+    $("#mstatus").hidden = !meta.date;
+    $("#mstatus").innerHTML = icon("cal") + meta.date;
+    $("#mplace").hidden = !meta.place;
+    $("#mplace").innerHTML = icon("pin") + meta.place;
+  }
+  // Ek detaylar yalnızca data.js'te kapsamı olan etkinliklerde görünür
+  $("#mextra").hidden = !meta?.scope?.length;
+  if (meta?.scope?.length) {
+    $("#mscope-title").textContent = meta.scopeTitle;
+    put("#mscope", meta.scope, item => `<li>${icon("check")}<span>${item}</span></li>`);
+    $("#mnote").textContent = meta.note || "";
+  }
+  const a = $("#mlink"); a.hidden = !link; a.style.display = link ? "" : "none";
+  if (link) a.href = link; else a.removeAttribute("href");
+  openDlg($("#modal"));
+}
+document.addEventListener("click", ev => {
+  const d = ev.target.closest("[data-event]"), l = ev.target.closest("[data-link]");
+  if (d) {
+    const e = BIRAI_DATA.upcoming[d.dataset.event];
+    openModal(e.title, e.desc, e.link, e);
+  }
+  if (l && !BIRAI_DATA.links[l.dataset.link]) {
+    ev.preventDefault();
+    openModal("Yakında", "Bu bağlantı henüz eklenmedi.");
+  }
+});
+$("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(BIRAI_DATA.email); openModal("Kopyalandı", BIRAI_DATA.email); }
+  catch { openModal("E-posta", BIRAI_DATA.email); }
+});
+
+const menu = $("#menu"), nav = $("#nav");
+menu.addEventListener("click", () => menu.setAttribute("aria-expanded", nav.classList.toggle("open")));
+nav.addEventListener("click", () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", false); });
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) $$("#nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + e.target.id));
+}), { rootMargin: "-40% 0px -55%" });
+$$("section").forEach(s => spy.observe(s));
+
+// Dock büyütme dalgası (macOS magnification): yalnızca fare olan cihazlarda
+const dock = $(".dock-items"), dockLinks = $$(".dock-items .dk");
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+const MAX_SCALE = 1.35, LIFT = 8, REACH = 2.5; // REACH: dalganın kaç ikon öteye uzandığı
+// Ölçümler li üzerinden yapılır; li dönüşmediği için dalga titremez
+const center = a => { const r = a.parentElement.getBoundingClientRect(); return r.left + r.width / 2; };
+function magnify(x) {
+  if (x === null) {
+    dockLinks.forEach(a => ["--s", "--y", "--x"].forEach(p => a.style.removeProperty(p)));
+    return;
+  }
+  const size = dockLinks[0].parentElement.offsetWidth;
+  const reach = size * REACH;
+  const waves = dockLinks.map(a => {
+    const d = Math.abs(x - center(a));
+    return d < reach ? Math.cos((d / reach) * (Math.PI / 2)) ** 3 : 0;
+  });
+  // Büyüyen ikonlar üst üste binmesin diye komşular yana kayar
+  const extra = waves.map(w => w * (MAX_SCALE - 1) * size);
+  const total = extra.reduce((sum, v) => sum + v, 0);
+  let before = 0;
+  dockLinks.forEach((a, i) => {
+    a.style.setProperty("--s", 1 + waves[i] * (MAX_SCALE - 1));
+    a.style.setProperty("--y", `${-LIFT * waves[i]}px`);
+    a.style.setProperty("--x", `${before + extra[i] / 2 - total / 2}px`);
+    before += extra[i];
+  });
+}
+dock.addEventListener("pointermove", e => {
+  if (!canHover.matches) return;
+  // Bir ikonun üzerindeyken o ikon tam boya (1.35) ulaşır
+  const link = e.target.closest(".dk");
+  magnify(link ? center(link) : e.clientX);
+});
+dock.addEventListener("pointerleave", () => magnify(null));
+dock.addEventListener("focusin", e => {
+  if (canHover.matches && e.target.matches(":focus-visible")) magnify(center(e.target));
+});
+dock.addEventListener("focusout", () => magnify(null));
+});

@@ -1,0 +1,31 @@
+BirAI WEB SİTESİ · MİMARİ HARİTA
+
+birai-site/
+├── index.html         Sayfa iskeleti, bölümler, menü, footer, SVG ikonlar
+├── style.css          Aqua görünümü, renkler, mobil kuralları
+├── data.js            Tüm içerik (BIRAI_DATA)
+├── app.js             Veriyi sayfaya basar; filtre, arama, menü, kopyalama
+├── mimari-harita.txt  Bu rehber
+└── img/               logo.webp, hero-mac.jpg, fotoğraflar
+
+NE DEĞİŞECEK → NEREYE DOKUNULACAK (data.js)
+Yeni yaklaşan etkinlik  → upcoming listesine bir satır
+Biten etkinlik          → upcoming'den sil, past listesine ekle
+Kategori (cat)          → Program/Tanıtım, Eğitim, Zirve, Gezi, Kariyer
+Ana 3 ekip kartı        → coreTeam
+Diğer ekip üyeleri      → departments → members (+N otomatik)
+Fotoğraf                → img/ içine koyun, img: "img/ad.jpg" yazın
+Hero slayt fotoğrafları → heroImages (boşsa images.hero)
+Manifesto / kartlar     → manifesto, pillars
+İstatistikler           → stats
+Sosyal medya ve form    → links
+Sosyal kullanıcı adları → socialNames
+E-posta                 → email
+
+Başlıklar, hero metni, CTA ve adres: index.html
+Renkler ve boyutlar: style.css
+Logo: img/logo.webp dosyasını aynı adla değiştirin.
+
+YAYINLAMA
+Klasörün İÇİNDEKİLERİ reponun köküne yükleyin, sonra
+Settings → Pages → Deploy from a branch → main / root.

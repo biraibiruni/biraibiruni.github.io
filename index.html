@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BirAI | Yapay Zeka Kulübü</title>
+<meta name="description" content="Biruni Üniversitesi BirAI Yapay Zeka Kulübü: program, arşiv ve ekip.">
+<link rel="icon" type="image/webp" href="img/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=18">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs><linearGradient id="dg-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#0a57c2"/></linearGradient><linearGradient id="dg-white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dae2"/></linearGradient><linearGradient id="dg-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a70"/><stop offset="1" stop-color="#c9231c"/></linearGradient><linearGradient id="dg-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b075"/><stop offset="1" stop-color="#8a5522"/></linearGradient><linearGradient id="dg-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be86f"/><stop offset="1" stop-color="#21872f"/></linearGradient><linearGradient id="dg-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a2ff"/><stop offset="1" stop-color="#5b35b8"/></linearGradient><linearGradient id="dg-li" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c7fd8"/><stop offset="1" stop-color="#0A66C2"/></linearGradient><linearGradient id="dg-mail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#3b82d6"/></linearGradient><linearGradient id="dg-aqua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff1f4"/><stop offset="1" stop-color="#0063d1"/></linearGradient><linearGradient id="dg-ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient><linearGradient id="dg-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs>
+<symbol id="dk-about" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#dg-blue)" stroke="#00000040"/><circle cx="32" cy="32" r="19" fill="#ffffff" /><circle cx="32" cy="22.5" r="3.8" fill="#0a57c2"/><path d="M27 30h7.5v12H38v4H26v-4h3.5v-8H27z" fill="#0a57c2"/><path d="M4 17C4 9 9 4 17 4h30c8 0 13 5 13 13v11C43 23 21 23 4 28z" fill="url(#dg-gloss)"/></symbol>
+<symbol id="dk-program" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#dg-white)" stroke="#00000040"/><path d="M3 17C3 9 9 3 17 3h30c8 0 14 6 14 14v4H3z" fill="url(#dg-red)"/><g fill="#4b5563"><rect x="13" y="28" width="9" height="8" rx="1.5"/><rect x="27.5" y="28" width="9" height="8" rx="1.5"/><rect x="42" y="28" width="9" height="8" rx="1.5"/><rect x="13" y="42" width="9" height="8" rx="1.5"/><rect x="42" y="42" width="9" height="8" rx="1.5"/></g><rect x="27.5" y="42" width="9" height="8" rx="1.5" fill="#0071e3"/><path d="M4 17C4 9 9 4 17 4h30c8 0 13 5 13 13v11C43 23 21 23 4 28z" fill="url(#dg-gloss)"/></symbol>
+<symbol id="dk-archive" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#dg-wood)" stroke="#00000040"/><rect x="11" y="15" width="42" height="11" rx="2" fill="#fff4df"/><path d="M14 28h36v19a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="#fbe3bd"/><rect x="25" y="32" width="14" height="5" rx="2.5" fill="#8a5522"/><path d="M4 17C4 9 9 4 17 4h30c8 0 13 5 13 13v11C43 23 21 23 4 28z" fill="url(#dg-gloss)"/></symbol>
+<symbol id="dk-team" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#dg-green)" stroke="#00000040"/><g fill="#fff"><circle cx="25" cy="25" r="8"/><path d="M11 48c0-10 6-14 14-14s14 4 14 14z"/><circle cx="43" cy="23" r="6" opacity=".82"/><path d="M39 31c9-2 15 3 15 13H42c0-6-1-10-3-13z" opacity=".82"/></g><path d="M4 17C4 9 9 4 17 4h30c8 0 13 5 13 13v11C43 23 21 23 4 28z" fill="url(#dg-gloss)"/></symbol>
+<symbol id="dk-contact" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#dg-purple)" stroke="#00000040"/><path d="M12 17a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H27l-10 8v-8a5 5 0 0 1-5-5z" fill="#fff"/><path d="M47 25h1a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5v8l-10-8h-7a5 5 0 0 1-4-2l11-1c6 0 9-4 9-9z" fill="#e9dcff"/><path d="M4 17C4 9 9 4 17 4h30c8 0 13 5 13 13v11C43 23 21 23 4 28z" fill="url(#dg-gloss)"/></symbol>
+<symbol id="dk-instagram" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#dg-ig)" stroke="#00000040"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="15" width="34" height="34" rx="10"/><circle cx="32" cy="32" r="8"/></g><circle cx="42" cy="22" r="2.8" fill="#fff"/><path d="M4 17C4 9 9 4 17 4h30c8 0 13 5 13 13v11C43 23 21 23 4 28z" fill="url(#dg-gloss)"/></symbol>
+<symbol id="dk-linkedin" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#dg-li)" stroke="#00000040"/><path d="M4 17C4 9 9 4 17 4h30c8 0 13 5 13 13v11C43 23 21 23 4 28z" fill="url(#dg-gloss)" opacity=".55"/><svg x="11" y="11" width="42" height="42" viewBox="0 0 24 24"><path fill="#fff" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg></symbol>
+<symbol id="dk-mail" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="14" fill="url(#dg-mail)" stroke="#00000040"/><path d="M4 17C4 9 9 4 17 4h30c8 0 13 5 13 13v11C43 23 21 23 4 28z" fill="url(#dg-gloss)"/><rect x="10" y="17" width="44" height="31" rx="5" fill="#fff"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 43.5L25 34.5M49.5 43.5L39 34.5" stroke="#c3cedd" stroke-width="1.8"/><path d="M14.5 22L29.5 34q2.5 2 5 0L49.5 22" stroke="#4f6580" stroke-width="2.6"/></g></symbol>
+<symbol id="dk-up" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="url(#dg-aqua)" stroke="#00429f"/><path d="M32 47V19M20 30l12-12 12 12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="32" cy="16" rx="21" ry="12" fill="url(#dg-gloss)"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-1.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5zM12 6v14"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M18 8v6M15 11h6"/></symbol><symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2 1 3 3 3 6"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M3 4v8l9 9 9-9-9-9H4zM8 8h.01"/></symbol>
+<symbol id="photo" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 17l5-5 4 4 3-3 6 6M16 9h.01"/></symbol>
+<symbol id="linkedin" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 4h.01"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+
+<symbol id="case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+<symbol id="cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></symbol></svg>
+<header><div class="wrap bar">
+<a class="brand flex items-center gap-2.5" href="#top"><img class="logo" src="img/logo.webp" alt="BirAI logosu"><span class="flex flex-col justify-center leading-tight gap-0.5"><strong>BirAI</strong><small>Yapay Zeka Kulübü</small></span></a>
+<nav id="nav"><a href="#hakkimizda">Hakkımızda</a><a href="#program">Gelecek Program</a><a href="#arsiv">Arşiv</a><a href="#ekip">Ekip</a><a href="#iletisim">İletişim</a></nav>
+<div class="soc"><a class="ico" href="#" data-link="instagram" aria-label="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a class="ico" href="#" data-link="linkedin" aria-label="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a></div>
+<button class="ico" id="menu" aria-label="Menü" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+
+<main id="top">
+<section><div class="wrap hgrid"><div>
+<h1>
+<span class="line grad">Farklı Düşün.</span>
+<span class="line">Algoritmaların</span>
+<span class="line">Ötesinde.</span>
+</h1>
+<p>İyi bir kod dünyayı hızlandırır. İyi bir soru ise anlamlı kılar. Yapay zekayı merakla, tasarımla ve biraz da insanlıkla buluşturuyoruz.</p>
+<div class="row"><a class="btn aqua" href="#program">Gelecek Etkinlikler<svg class="i tail" aria-hidden="true"><use href="#next"/></svg></a><a class="btn" href="#arsiv">Arşivi İncele</a></div></div>
+<div class="win"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>BirAI Mac</b></div><div style="padding:12px"><div class="slides" id="slides"></div><div class="dots" id="dots"></div></div></div>
+</div></section>
+<section><div class="wrap"><div class="win"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>Nabız</b></div><div class="stats" id="stats"></div></div></div></section>
+
+<section id="hakkimizda"><div class="wrap"><div class="win"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>BirAI — Hakkımızda</b></div><div class="win-body g2 split">
+<div><h2>Sadece Tüketen Değil, Üretenlerin Kulübü.</h2>
+<p id="manifesto"></p>
+<div class="seal"><img class="logo" src="img/logo.webp" alt="BirAI mührü"><span class="seal-text"><strong>BirAI Yapay Zeka Kulübü</strong><span>Biruni Üniversitesi Resmi Öğrenci Topluluğu</span></span></div></div>
+<div class="g2" id="pillars"></div>
+</div></div></div></section>
+
+<section id="program"><div class="wrap">
+<div class="win"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>Program.app</b></div>
+<div class="win-body"><div class="head"><h2>Yaklaşan Program</h2><div class="seg" data-filter="upcoming"></div></div>
+<div class="g3" id="upcoming"></div></div></div></div></section>
+
+<section id="arsiv"><div class="wrap">
+<div class="win"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>Arşiv 2026</b></div><div class="win-body"><div class="head head-archive"><h2>Arşiv ve Kilometre Taşları</h2><div class="seg" data-filter="past"></div></div>
+<div class="g3" id="past"></div><div class="more"><button type="button" class="btn" id="more" aria-controls="past" hidden></button></div></div></div></div></section>
+
+<section id="ekip"><div class="wrap"><div class="win"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>Ekip Kadrosu</b></div>
+<div class="win-body"><h2>Makinelerin Arkasındaki İnsanlar.</h2><div class="g4" id="team"></div></div></div></div></section>
+
+<section><div class="wrap"><div class="cta">
+<div class="mono badge"><span class="live-dot" aria-hidden="true"></span>EKİBİMİZE KATIL</div><h2>BirAI'nin Mutfağında Yerini Al.</h2>
+<p>Etkinliklerin, tasarımların ve projelerin arkasındaki çekirdek ekibe katılmak, birlikte üretip yeni deneyimler kazanmak istiyorsan seni de bekliyoruz.</p>
+<a class="btn aqua" href="#" data-link="form"><svg class="i lead" aria-hidden="true"><use href="#user-plus"/></svg>Ekibimize Katıl<svg class="i tail" aria-hidden="true"><use href="#next"/></svg></a></div></div></section>
+
+<section id="iletisim"><div class="wrap g2">
+<div class="card"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>Sosyal Medya</b></div><h3>Sosyal Medya</h3><div class="socials"><a class="social tile" href="#" data-link="instagram"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="social-text"><strong>Instagram</strong><small data-name="instagram">@biraibiruni</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><a class="social tile" href="#" data-link="linkedin"><span class="icon-box"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></span><span class="social-text"><strong>LinkedIn</strong><small data-name="linkedin">BirAI Yapay Zeka Kulübü</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div></div>
+<div class="card"><div class="title"><span class="lights"><i></i><i></i><i></i></span><b>İletişim Bilgileri</b></div><h3>Doğrudan İletişim</h3><div class="socials"><div class="tile mail"><span class="icon-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="mail-text"><small>E-posta</small><a id="email" data-mail></a></span><button type="button" class="btn aqua" id="copy">Kopyala</button></div><a class="loc tile" href="https://www.google.com/maps/search/?api=1&amp;query=Biruni+%C3%9Cniversitesi%2C+Merkezefendi%2C+Zeytinburnu%2C+%C4%B0stanbul" target="_blank" rel="noopener noreferrer" aria-label="Biruni Üniversitesi konumunu Google Haritalar’da aç (yeni sekme)"><span class="icon-box"><svg class="i" aria-hidden="true"><use href="#pin"/></svg></span><span class="loc-text"><strong>Yerleşke &amp; Konum</strong><span>Biruni Üniversitesi, Merkezefendi, Zeytinburnu/İstanbul</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div></div>
+</div></section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+<div class="dock" role="navigation" aria-label="Alt menü ve bağlantılar">
+<ul class="dock-items">
+<li><a class="dk" href="#hakkimizda" aria-label="Hakkımızda"><span class="dk-tip" aria-hidden="true">Hakkımızda</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-about"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-about"/></svg></span></a></li>
+<li><a class="dk" href="#program" aria-label="Program"><span class="dk-tip" aria-hidden="true">Program</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-program"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-program"/></svg></span></a></li>
+<li><a class="dk" href="#arsiv" aria-label="Arşiv"><span class="dk-tip" aria-hidden="true">Arşiv</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-archive"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-archive"/></svg></span></a></li>
+<li><a class="dk" href="#ekip" aria-label="Ekip"><span class="dk-tip" aria-hidden="true">Ekip</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-team"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-team"/></svg></span></a></li>
+<li><a class="dk" href="#iletisim" aria-label="İletişim"><span class="dk-tip" aria-hidden="true">İletişim</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-contact"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-contact"/></svg></span></a></li>
+<li class="dk-sep" aria-hidden="true"></li>
+<li><a class="dk" href="#" data-link="instagram" aria-label="Instagram"><span class="dk-tip" aria-hidden="true">Instagram</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-instagram"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-instagram"/></svg></span></a></li>
+<li><a class="dk" href="#" data-link="linkedin" aria-label="LinkedIn"><span class="dk-tip" aria-hidden="true">LinkedIn</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-linkedin"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-linkedin"/></svg></span></a></li>
+<li><a class="dk" data-mail href="#iletisim" aria-label="E-posta"><span class="dk-tip" aria-hidden="true">E-posta</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-mail"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-mail"/></svg></span></a></li>
+<li><a class="dk" href="#top" aria-label="Yukarı Çık"><span class="dk-tip" aria-hidden="true">Yukarı Çık</span><svg class="dk-icon" aria-hidden="true"><use href="#dk-up"/></svg><span class="dk-ref" aria-hidden="true"><svg><use href="#dk-up"/></svg></span></a></li>
+</ul>
+</div>
+<p class="ft-copy"><span>© 2026 BirAI Yapay Zeka Kulübü. Tüm hakları saklıdır.</span><span>Kuruluş: 2025 • Biruni Üniversitesi</span><span class="ft-credit">Wern Studios tarafından geliştirilmiştir.</span></p>
+</div></footer>
+
+<dialog id="modal" aria-labelledby="mtitle"><div class="title"><span class="lights"><button type="button" class="x-close" data-close aria-label="Kapat"></button><i></i><i></i></span><b>Bilgi</b></div><div class="body"><h3 id="mtitle"></h3><p id="mtext"></p><div id="mmeta" hidden><span class="pill" id="mstatus"></span><p id="mplace"></p></div><div id="mextra" hidden><h4 id="mscope-title"></h4><ul id="mscope"></ul><p id="mnote"></p><p class="m-follow">Duyuruyu kaçırma: <a href="#" data-link="instagram">Instagram’da bizi takip et</a></p></div><form method="dialog" class="row m-actions"><button class="btn aqua" autofocus>Kapat</button><a class="btn" id="mlink" target="_blank" rel="noopener">Bağlantıyı Aç</a></form></div></dialog>
+
+<dialog id="team-modal" aria-labelledby="team-title">
+<div class="title"><span class="lights"><button type="button" class="x-close" data-close aria-label="Kapat"></button><i></i><i></i></span><b id="team-title">Ekip Kadrosu — Departmanlar</b></div>
+<div id="departments"></div></dialog>
+<dialog id="event-modal" aria-labelledby="e-title">
+<div class="title"><span class="lights"><button type="button" class="x-close" data-close aria-label="Kapat"></button><i></i><i></i></span><b>Etkinlik Detayı</b></div>
+<div class="gallery"><div id="g-stage"></div></div>
+<div class="g-bar" id="g-bar"><div class="g-capsule">
+<button type="button" class="g-nav" id="g-prev" aria-label="Önceki fotoğraf"><svg class="i"><use href="#prev"/></svg></button>
+<span id="g-count" class="mono" aria-live="polite"></span>
+<button type="button" class="g-nav" id="g-next" aria-label="Sonraki fotoğraf"><svg class="i"><use href="#next"/></svg></button>
+</div></div>
+<div id="g-thumbs"></div>
+<div class="body">
+<div id="e-badges"></div><h3 id="e-title"></h3><p id="e-sub"></p><p id="e-place"></p>
+<div class="box"><h4>ETKİNLİK ÖZETİ</h4><p id="e-summary"></p></div>
+<div id="e-high-box"><h4>ÖNE ÇIKANLAR</h4><ul id="e-high"></ul></div>
+<div id="e-speak-box"><h4><svg class="i"><use href="#mic"/></svg>KONUŞMACILAR &amp; EĞİTMENLER</h4><ul id="e-speakers"></ul></div>
+</div></dialog>
+
+<script src="data.js?v=7"></script>
+<script src="app.js?v=14"></script>
+</body>
+</html>
