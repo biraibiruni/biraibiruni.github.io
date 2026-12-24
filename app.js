@@ -259,10 +259,11 @@ $("#email").textContent = BIRAI_DATA.email;
 const state = { upcoming: "Tümü", past: "Tümü" };
 const LIMIT = 6;
 let expanded = false;
+const mobileView = window.matchMedia("(max-width: 768px)"); // mobilde arşivin tamamı yatay şeritte
 function render(k) {
   const list = BIRAI_DATA[k].map((e, i) => ({ ...e, i }))
     .filter(e => state[k] === "Tümü" || e.cat === state[k]);
-  const shown = k === "past" && !expanded ? list.slice(0, LIMIT) : list;
+  const shown = k === "past" && !expanded && !mobileView.matches ? list.slice(0, LIMIT) : list;
   if (k === "past") {
     const more = $("#more");
     more.hidden = list.length <= LIMIT;
@@ -283,8 +284,8 @@ function render(k) {
 const swapTimers = {};
 function swap(k) {
   clearTimeout(swapTimers[k]);
-  if (reduceMotion.matches) return render(k);
   const box = $("#" + k);
+  if (reduceMotion.matches) { render(k); box.scrollLeft = 0; return; }
   box.classList.add("fading");
   swapTimers[k] = setTimeout(() => {
     render(k);
@@ -314,6 +315,8 @@ $$("[data-filter]").forEach(box => {
   });
   render(k);
 });
+// Ekran mobil sınırını geçince arşiv yeniden çizilir (ör. tableti döndürme)
+mobileView.addEventListener("change", () => render("past"));
 $("#more").addEventListener("click", () => {
   expanded = !expanded;
   render("past");
