@@ -701,3 +701,42 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 }
 @media(max-width:768px){nav.open a:nth-child(6){transition-delay:.125s}}
 @media(prefers-reduced-motion:reduce){.cert-scroll,.cert-seg::before,.cert-seg button{transition:none}#cert-modal form:not([hidden]),#cert-result:not([hidden]){animation:none}}
+
+/* ===== MOBİL DOKUNMA VE SERTİFİKA DÜZELTMELERİ (≤768px) ===== */
+@media(max-width:768px){
+/* Menü ve sekmeler */
+nav a{padding:11px 12px}
+.seg .f{min-height:36px}
+
+/* Butonlar: en az 40px, içerik ortada */
+.hero .btn,#upcoming .btn,#more,.mail .btn,#cert-modal .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.hero .btn .i,#upcoming .btn .i{margin:0}
+#email{padding-block:4px}
+
+/* Pencereler: büyük kapatma alanı, görünen ekran yüksekliği */
+dialog .x-close::after{inset:-12px}
+#event-modal,#team-modal{max-height:90vh;max-height:90dvh}
+.g-nav{width:40px;height:40px}
+#e-toggle{min-height:44px;padding-inline:22px}
+
+/* Sertifika */
+.cert-seg button{min-height:34px}
+#cert-modal .cert-foot .btn{min-height:44px}
+#cert-result .row{display:grid;grid-template-columns:1fr 1fr}
+#cert-modal #cert-result .btn{min-height:44px}
+/* Klavye açıkken (sınıfı certificates.js ekler) pencere görünen alanın üstüne oturur */
+#cert-modal.kb{margin-top:calc(var(--vv-top) + 8px);margin-bottom:auto;max-height:calc(var(--vv-h) - 16px)}
+}
+@media(max-width:480px){
+.cert-foot{flex-direction:column-reverse;align-items:stretch;gap:6px;text-align:center}
+#cert-modal .cert-foot .btn{margin:0;width:100%}
+#cert-modal.kb .cert-foot small{display:none}
+}
+
+/* Mobil Dock: sosyal ikonlar gizli, kalan 7 ikon daha büyük (≤768px) */
+@media(max-width:768px){
+.dock-items li:has([data-link],[data-mail]){display:none}
+.site-footer .wrap{container-type:inline-size}
+.dock{--gap:clamp(2px,calc((100cqw - 308px) / 7),6px);--ic:min(44px,calc((100cqw - 19px - 7 * var(--gap)) / 7))}
+.dock-items{gap:var(--gap)}
+}

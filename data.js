@@ -44,7 +44,7 @@ const BIRAI_DATA = {
     {cat:"Gezi", title:"İTÜ Çekirdek Kuluçka Merkezi Teknik Gezisi", date:"25 Kasım 2026", desc:"Girişimcilik ekosistemini ve fikirden ürüne giden yolu yerinde gördüğümüz gezi.", place:"İTÜ Arı Teknopark / Maslak", img:"",
       subtitle: "Girişimcilik Ekosistemi",
       participants: "",
-      images: [], // ör. ["img/etkinlik1-1.jpg", "img/etkinlik1-2.jpg"]
+      images: ["img/itu-cekirdek-1.webp", "img/itu-cekirdek-2.webp"],
       summary: "İyi fikirlerin kağıt üzerinde değil, cesaret ve doğru ekosistemle büyüdüğünü yerinde gördük. Kampüsün dışına çıkıp girişimciliğin mutfağına biraz yakından baktık.",
       highlights: ["Kuluçka ekosistemini yerinde deneyimlemek", "Fikirden ürüne giden yolun gerçek hikayelerini dinlemek"],
       speakers: [
@@ -68,14 +68,14 @@ const BIRAI_DATA = {
     {cat:"Zirve", title:"İTÜ Yapay Zeka Zirvesi'ne Ekipçe Katılım", date:"5 Kasım 2026", desc:"Ekipçe büyük sahneleri izleyip yeni ilham ve sorularla döndüğümüz zirve günü.", place:"İTÜ Ayazağa Kampüsü", img:"",
       subtitle: "Zirve Katılımı",
       participants: "",
-      images: [], // ör. ["img/etkinlik1-1.jpg", "img/etkinlik1-2.jpg"]
+      images: ["img/itu-zirve-1.webp", "img/itu-zirve-2.webp"],
       summary: "Bazen en iyi dersler amfinin dışında alınır. Ekipçe yola çıkıp büyük sahneleri izledik, notlar aldık ve kendi vizyonumuza yeni sorular ekledik.",
       highlights: ["Ekipçe sektörün nabzını tutmak", "Kendi etkinliklerimiz için ilham ve yeni bakış açıları toplamak"],
       speakers: []},
     {cat:"Eğitim", title:"Deep Learning 101: Yapay Zeka Nasıl Öğrenir?", date:"28 Ekim 2026", desc:"Yapay sinir ağlarının nasıl öğrendiğini örneklerle sadeleştirdiğimiz eğitim.", place:"Webinar / Online", img:"",
       subtitle: "Sinir ağlarına uygulamalı giriş",
       participants: "",
-      images: [], // ör. ["img/etkinlik1-1.jpg", "img/etkinlik1-2.jpg"]
+      images: ["img/dl101-1.webp"],
       summary: "Sihir gibi görünen şeyin arkasındaki matematiği ve mantığı sadeleştirdik. Makinelerin nasıl 'öğrendiğini' anlamak, kendi düşünme biçimimize de küçük bir ayna tutmak gibiydi.",
       highlights: ["Yapay sinir ağlarının temel yapısı", "Eğitim verisi ve öğrenme süreci", "Uygulamalı örnekler"],
       speakers: [
@@ -83,7 +83,7 @@ const BIRAI_DATA = {
     {cat:"Tanıtım", title:"Okula Dönüş: Kulüp Tanıtım Günleri", date:"6-7-8 Ekim 2026", desc:"Fuaye alanındaki standımızda yeni dönemin meraklı yüzleriyle tanıştık.", place:"Biruni Üniversitesi Fuaye Alanı", img:"",
       subtitle: "Kulüp Standı",
       participants: "",
-      images: [], // ör. ["img/etkinlik1-1.jpg", "img/etkinlik1-2.jpg"]
+      images: ["img/tanitim-1.webp", "img/tanitim-2.webp", "img/tanitim-3.webp", "img/tanitim-4.webp", "img/tanitim-5.webp", "img/tanitim-6.webp"],
       summary: "Her şey bir masanın etrafında 'merhaba' demekle başlar. Yeni dönemin ilk günlerinde kampüste buluştuk, meraklı yüzlerle tanıştık ve BirAI'ın yeni hikayesine ilk adımı attık.",
       highlights: ["Kampüste yüz yüze ilk tanışma", "Yeni dönem için yeni yol arkadaşları"],
       speakers: []}],

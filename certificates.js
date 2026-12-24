@@ -174,3 +174,23 @@ document.addEventListener("DOMContentLoaded", () => {
   box.addEventListener("transitionrun", e => { if (e.target === box) box.classList.add("sizing"); });
   box.addEventListener("transitionend", e => { if (e.target === box) box.classList.remove("sizing"); });
 });
+
+/* Mobil: klavye açılınca pencere görünen alanda kalır (yalnızca görsel davranış) */
+document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.querySelector("#cert-modal"), vv = window.visualViewport;
+  const mobile = matchMedia("(max-width: 768px)");
+  // Gönderince klavye kapansın ki sonuç görünsün
+  modal.addEventListener("submit", () => { if (mobile.matches) document.activeElement?.blur(); }, true);
+  if (!vv) return;
+  const fit = () => {
+    const open = modal.open && mobile.matches && vv.scale < 1.05 && window.innerHeight - vv.height > 120;
+    modal.classList.toggle("kb", open);
+    if (!open) return;
+    modal.style.setProperty("--vv-h", vv.height + "px");
+    modal.style.setProperty("--vv-top", vv.offsetTop + "px");
+    if (modal.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: "nearest" });
+  };
+  vv.addEventListener("resize", fit);
+  vv.addEventListener("scroll", fit);
+  modal.addEventListener("close", () => modal.classList.remove("kb"));
+});

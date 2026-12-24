@@ -440,7 +440,8 @@ menu.addEventListener("click", () => menu.setAttribute("aria-expanded", nav.clas
 const closeMenu = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", false); };
 nav.addEventListener("click", closeMenu);
 // Mobil: menü dışına dokununca veya Escape ile kapanır
-document.addEventListener("click", e => {
+// pointerdown: iOS Safari boş alana dokunuşta document'a "click" göndermeyebilir
+document.addEventListener("pointerdown", e => {
   if (window.matchMedia("(max-width: 768px)").matches && !e.target.closest("#nav, #menu")) closeMenu();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) closeMenu(); });
