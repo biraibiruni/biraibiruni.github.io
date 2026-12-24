@@ -5,7 +5,7 @@ const BIRAI_DATA = {
   images: { hero: "img/hero-mac.jpg" }, // heroImages boş kalırsa bu görsel gösterilir
   // Hero slaytı: yeni ekip fotoğrafı için listeye "img/dosya-adi.jpg" ekleyin.
   heroImages: ["img/zirve-1.jpg", "img/zirve-2.jpg", "img/zirve-3.jpg", "img/zirve-7.jpg"],
-  manifesto: "Burada kimse sadece slayt izlemiyor. Kod yazan, çizen, soran ve bazen de bozup yeniden yapan herkes aynı masada. Unvanları kapıda bırakıyoruz; merakını getirmen yeterli.",
+  manifesto: "Teknolojiyi sadece kullanan bir nesil olmanın ötesinde; nasıl çalıştığını merak eden, kendi sorusunu soran ve cevabını birlikte inşa eden bir topluluğuz. BirAI, yalnızca algoritmaların değil; fikirlerin, estetiğin ve cesur denemelerin buluştuğu yer. Farklı disiplinlerden gelen öğrencileri ortak bir merak etrafında topluyor, geleceği bugünden tasarlıyoruz.",
   email: "biraibiruni@gmail.com",
   links: { instagram: "https://www.instagram.com/biraibiruni/", linkedin: "https://www.linkedin.com/company/birai-campus", form: "https://forms.gle/YL6ks4fstUYQLT9H9" },
   stats: [["1.000+","Katılımcı & Takipçi"],["12+","Zirve Konuşmacısı"],["7+","Gerçekleşen Etkinlik"],["Açık","Çekirdek Ekip"]],
@@ -22,7 +22,7 @@ const BIRAI_DATA = {
       scope: ["Oltalama (phishing) ve sosyal mühendislik tuzaklarını tanıma", "Güçlü parola ve iki adımlı doğrulama alışkanlıkları", "Uygulamalı örneklerle güvenli internet kullanımı"],
       note: "Kontenjan ve tarih bilgisi yakında duyurulacak.", link:""}],
   past: [
-    {cat:"Zirve", title:"BirAI Yapay Zeka Zirvesi 2026", date:"10 Aralık 2026", desc:"12 Konuşmacı", place:"Biruni Üniversitesi Konferans Salonu", img:"",
+    {cat:"Zirve", title:"BirAI Yapay Zeka Zirvesi 2026", date:"10 Aralık 2026", desc:"12 konuşmacıyla yapay zekayı kampüste konuştuğumuz kapsamlı zirve.", place:"Biruni Üniversitesi Konferans Salonu", img:"",
       subtitle: "Yapay zeka gündemi kampüste buluştu",
       participants: "12 Konuşmacı",
       images: ["img/zirve-1.jpg", "img/zirve-2.jpg", "img/zirve-3.jpg", "img/zirve-4.jpg", "img/zirve-5.jpg", "img/zirve-6.jpg", "img/zirve-7.jpg"],
@@ -41,15 +41,15 @@ const BIRAI_DATA = {
         { name: "Nergiz Çakıcı", role: "Canva Öğretmen Elçisi", photo: "img/konusmaci-nergiz-cakici.jpg", linkedin: "" },
         { name: "Ceren Kavukçu", role: "Dijital İçerik Üreticisi", photo: "img/konusmaci-ceren-kavukcu.jpg", linkedin: "" },
         { name: "Duru Osmanlı", role: "Dijital İçerik Üreticisi", photo: "img/konusmaci-duru-osmanli.jpg", linkedin: "" }]},
-    {cat:"Gezi", title:"İTÜ Çekirdek Kuluçka Merkezi Teknik Gezisi", date:"25 Kasım 2026", desc:"Girişimcilik Ekosistemi", place:"İTÜ Arı Teknopark / Maslak", img:"",
-      subtitle: "",
+    {cat:"Gezi", title:"İTÜ Çekirdek Kuluçka Merkezi Teknik Gezisi", date:"25 Kasım 2026", desc:"Girişimcilik ekosistemini ve fikirden ürüne giden yolu yerinde gördüğümüz gezi.", place:"İTÜ Arı Teknopark / Maslak", img:"",
+      subtitle: "Girişimcilik Ekosistemi",
       participants: "",
       images: [], // ör. ["img/etkinlik1-1.jpg", "img/etkinlik1-2.jpg"]
       summary: "İyi fikirlerin kağıt üzerinde değil, cesaret ve doğru ekosistemle büyüdüğünü yerinde gördük. Kampüsün dışına çıkıp girişimciliğin mutfağına biraz yakından baktık.",
       highlights: ["Kuluçka ekosistemini yerinde deneyimlemek", "Fikirden ürüne giden yolun gerçek hikayelerini dinlemek"],
       speakers: [
         { name: "Şevval Koçak", role: "Sektörel Programlar ve Yatırımcı İlişkiler Kıdemli Uzmanı", photo: "img/konusmaci-sevval-kocak.jpg", linkedin: "" }]},
-    {cat:"Kariyer", title:"Mevlüt Dinç ile Söyleşi: Hayat Bir Oyun", date:"23 Kasım 2026", desc:"Söyleşi & Kariyer", place:"Biruni Üniversitesi", img:"",
+    {cat:"Kariyer", title:"Mevlüt Dinç ile Söyleşi: Hayat Bir Oyun", date:"23 Kasım 2026", desc:"Mevlüt Dinç’le oyun dünyası, kariyer ve pes etmemek üzerine samimi bir sohbet.", place:"Webinar / Online", img:"",
       subtitle: "Oyun dünyasından kariyer hikâyeleri",
       participants: "",
       images: ["img/mevlut-1.jpg"],
@@ -57,7 +57,7 @@ const BIRAI_DATA = {
       highlights: ["Oyun sektöründen deneyim paylaşımı", "Kariyer ve girişimcilik üzerine sohbet", "Soru-cevap bölümü"],
       speakers: [
         { name: "Mevlüt Dinç", role: "Video Oyun Tasarımcısı", photo: "img/konusmaci-mevlut-dinc.jpg", linkedin: "" }]},
-    {cat:"Eğitim", title:"Linkedin Eğitimi: Kariyer Canavarı Olmak", date:"11 Kasım 2026", desc:"Kariyer Eğitimi", place:"Biruni Üniversitesi", img:"",
+    {cat:"Eğitim", title:"Linkedin Eğitimi: Kariyer Canavarı Olmak", date:"11 Kasım 2026", desc:"Profilini güçlendirmek ve doğru ağ kurmak üzerine pratik bir kariyer eğitimi.", place:"Webinar / Online", img:"",
       subtitle: "Profesyonel profilini güçlendir",
       participants: "",
       images: ["img/linkedin-1.jpg"],
@@ -65,14 +65,14 @@ const BIRAI_DATA = {
       highlights: ["Etkili profil başlığı ve özeti", "Doğru bağlantılarla ağ kurma", "Staj ve iş fırsatlarını takip etme"],
       speakers: [
         { name: "Nil Aydın", role: "Uluslararası Eğitim & Genç Kariyer Stratejisti", photo: "img/konusmaci-nil-aydin.jpg", linkedin: "" }]},
-    {cat:"Zirve", title:"İTÜ Yapay Zeka Zirvesi'ne Ekipçe Katılım", date:"5 Kasım 2026", desc:"Zirve Katılımı", place:"İTÜ Ayazağa Kampüsü", img:"",
-      subtitle: "",
+    {cat:"Zirve", title:"İTÜ Yapay Zeka Zirvesi'ne Ekipçe Katılım", date:"5 Kasım 2026", desc:"Ekipçe büyük sahneleri izleyip yeni ilham ve sorularla döndüğümüz zirve günü.", place:"İTÜ Ayazağa Kampüsü", img:"",
+      subtitle: "Zirve Katılımı",
       participants: "",
       images: [], // ör. ["img/etkinlik1-1.jpg", "img/etkinlik1-2.jpg"]
       summary: "Bazen en iyi dersler amfinin dışında alınır. Ekipçe yola çıkıp büyük sahneleri izledik, notlar aldık ve kendi vizyonumuza yeni sorular ekledik.",
       highlights: ["Ekipçe sektörün nabzını tutmak", "Kendi etkinliklerimiz için ilham ve yeni bakış açıları toplamak"],
       speakers: []},
-    {cat:"Eğitim", title:"Deep Learning 101: Yapay Zeka Nasıl Öğrenir?", date:"28 Ekim 2026", desc:"Uygulamalı Eğitim", place:"Biruni Üniversitesi", img:"",
+    {cat:"Eğitim", title:"Deep Learning 101: Yapay Zeka Nasıl Öğrenir?", date:"28 Ekim 2026", desc:"Yapay sinir ağlarının nasıl öğrendiğini örneklerle sadeleştirdiğimiz eğitim.", place:"Webinar / Online", img:"",
       subtitle: "Sinir ağlarına uygulamalı giriş",
       participants: "",
       images: [], // ör. ["img/etkinlik1-1.jpg", "img/etkinlik1-2.jpg"]
@@ -80,11 +80,11 @@ const BIRAI_DATA = {
       highlights: ["Yapay sinir ağlarının temel yapısı", "Eğitim verisi ve öğrenme süreci", "Uygulamalı örnekler"],
       speakers: [
         { name: "Ayça Sudem Harnupçu", role: "", photo: "img/konusmaci-ayca-sudem-harnupcu.jpg", linkedin: "" }]},
-    {cat:"Tanıtım", title:"Okula Dönüş: Kulüp Tanıtım Günleri", date:"6-7-8 Ekim 2026", desc:"Kulüp Standı", place:"Biruni Üniversitesi", img:"",
-      subtitle: "",
+    {cat:"Tanıtım", title:"Okula Dönüş: Kulüp Tanıtım Günleri", date:"6-7-8 Ekim 2026", desc:"Fuaye alanındaki standımızda yeni dönemin meraklı yüzleriyle tanıştık.", place:"Biruni Üniversitesi Fuaye Alanı", img:"",
+      subtitle: "Kulüp Standı",
       participants: "",
       images: [], // ör. ["img/etkinlik1-1.jpg", "img/etkinlik1-2.jpg"]
-      summary: "Her şey bir masanın etrafında 'merhaba' demekle başlar. Yeni dönemin ilk günlerinde kampüste buluştuk, meraklı yüzlerle tanıştık ve BirAI'nin yeni hikayesine ilk adımı attık.",
+      summary: "Her şey bir masanın etrafında 'merhaba' demekle başlar. Yeni dönemin ilk günlerinde kampüste buluştuk, meraklı yüzlerle tanıştık ve BirAI'ın yeni hikayesine ilk adımı attık.",
       highlights: ["Kampüste yüz yüze ilk tanışma", "Yeni dönem için yeni yol arkadaşları"],
       speakers: []}],
   coreTeam: [

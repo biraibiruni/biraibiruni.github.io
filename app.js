@@ -1,3 +1,16 @@
+// Sayfa her yenilemede en üstten başlar (DOMContentLoaded beklenmez)
+history.scrollRestoration = "manual";
+// Yenilemede adresteki #bölüm silinir, yoksa tarayıcı yine o bölüme atlar
+if (location.hash && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+  history.replaceState(null, "", location.pathname + location.search);
+}
+// Paylaşılan #bölüm bağlantıları ilk girişte çalışmaya devam eder
+const toTop = () => { if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" }); };
+toTop();
+document.addEventListener("DOMContentLoaded", toTop);
+window.addEventListener("load", toTop, { once: true });
+(window.heroReady || Promise.resolve()).then(toTop); // yükleme ekranı solmaya başlarken
+
 document.addEventListener("DOMContentLoaded", () => {
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -24,7 +37,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const closeTimers = new WeakMap();
 function openDlg(d) {
   clearTimeout(closeTimers.get(d));
+  document.documentElement.classList.add("lock");
   if (!d.open) d.showModal();
+  playSlides(); // pencere açıkken slayt durur
   // Tarayıcı ilk odağı kırmızı düğmeye verirse halka takılı kalır; odağı pencerenin kendisine al
   if (document.activeElement?.classList.contains("x-close")) { d.tabIndex = -1; d.focus({ preventScroll: true }); }
   void d.offsetWidth; // başlangıç durumunu uygulat ki geçiş çalışsın
@@ -36,6 +51,7 @@ function closeDlg(d) {
   d.classList.remove("is-open");
   closeTimers.set(d, setTimeout(() => d.close(), reduceMotion.matches ? 0 : 280));
 }
+window.openDlg = openDlg; // certificates.js de kullanır
 // Tüm pencereler aynı dört yolla ve aynı animasyonla kapanır: kırmızı düğme, arka plan, Escape, "Kapat"
 const outside = (d, ev) => {
   const r = d.getBoundingClientRect();
@@ -52,7 +68,10 @@ $$("dialog").forEach(d => {
   d.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.preventDefault(); closeDlg(d); } });
   d.addEventListener("cancel", e => { e.preventDefault(); closeDlg(d); });
   d.addEventListener("submit", e => { e.preventDefault(); closeDlg(d); }); // "Kapat" formu
-  d.addEventListener("close", () => { if (!d.open) d.classList.remove("is-open"); });
+  d.addEventListener("close", () => {
+    if (!d.open) d.classList.remove("is-open");
+    if (!$("dialog[open]")) { document.documentElement.classList.remove("lock"); playSlides(); }
+  });
 });
 
 // Ortak görsel hata yakalayıcı: konsola yazar, sonra temiz yedeği gösterir
@@ -90,7 +109,7 @@ function nextSlide() {
 }
 function playSlides() {
   clearInterval(slideTimer);
-  if (!slidePaused && slides.length > 1) slideTimer = setInterval(nextSlide, 4000);
+  if (!slidePaused && !$("dialog[open]") && slides.length > 1) slideTimer = setInterval(nextSlide, 4000);
 }
 function removeSlide(item) {
   const i = slides.indexOf(item);
@@ -127,14 +146,18 @@ Object.entries(BIRAI_DATA.socialNames).forEach(([k, v]) => { $(`[data-name="${k}
 $("#manifesto").textContent = BIRAI_DATA.manifesto;
 put("#stats", BIRAI_DATA.stats, ([v, l]) => `<div><b>${v}</b><span class="mono">${l}</span></div>`);
 put("#pillars", BIRAI_DATA.pillars, ([t, d], i) => `<div class="card"><span class="num mono">0${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`);
+// Başlık ve sayaç, yükleme ekranı kalkana kadar başlangıç halinde bekler
+const heroReady = window.heroReady || Promise.resolve();
+
 // Hero başlığı: her görünür olduğunda yeniden oynar (unobserve yok)
 const title = $("h1");
 if (title && "IntersectionObserver" in window) {
   title.classList.add("reveal");
-  new IntersectionObserver(([entry]) => {
+  const titleObserver = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) title.classList.remove("is-visible");
     else if (entry.intersectionRatio >= 0.3) title.classList.add("is-visible");
-  }, { threshold: [0, 0.3], rootMargin: "-70px 0px 0px" }).observe(title);
+  }, { threshold: [0, 0.3], rootMargin: "-70px 0px 0px" });
+  heroReady.then(() => titleObserver.observe(title));
 }
 
 // Sistem Monitörü: görünür olunca 0'dan sayar, ekrandan çıkınca sıfırlanır
@@ -173,7 +196,7 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
       type(++count);
       if (count < longest) typeTimer = setTimeout(typeNext, TYPE_DELAY);
     };
-    if (longest) typeTimer = setTimeout(typeNext, TYPE_DELAY);
+    if (longest) typeNext(); // ilk harf beklemeden
     let start;
     const tick = now => {
       start ??= now;
@@ -185,10 +208,11 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
   };
   reset();
   // unobserve yok: her görünüşte yeniden oynar. Üstteki 70px yapışkan menünün altında kalır.
-  new IntersectionObserver(([entry]) => {
+  const statsObserver = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) reset();
     else if (!playing && entry.intersectionRatio >= 0.3) play();
-  }, { threshold: [0, 0.3], rootMargin: "-70px 0px 0px" }).observe($("#stats"));
+  }, { threshold: [0, 0.3], rootMargin: "-70px 0px 0px" });
+  heroReady.then(() => statsObserver.observe($("#stats")));
 }
 const initials = n => n.split(" ").map(w => w[0]).join("");
 const coreNames = new Set(BIRAI_DATA.coreTeam.map(m => m.name));
@@ -202,7 +226,7 @@ $("#team").insertAdjacentHTML("beforeend", `<button type="button" class="card mo
 const memberRow = m => `<li><span class="m-who"><b>${m.name}</b><span class="${m.role === "Üye" ? "m-tag" : "m-role"}">${m.role}</span></span><span class="m-dept">${m.dept.replace("•", "·")}</span></li>`;
 put("#departments", BIRAI_DATA.departments, (d, i) => {
   const members = i === 0 ? [...BIRAI_DATA.coreTeam, ...d.members] : d.members;
-  return `<div class="dept${i ? "" : " open"}"><button type="button" class="d-head" id="d-head-${i}" aria-expanded="${!i}" aria-controls="d-body-${i}">${icon("next")}<span class="d-name">${d.name}</span><span class="count">${members.length}</span></button><div class="d-body" id="d-body-${i}" role="region" aria-labelledby="d-head-${i}"><ul>${members.map(memberRow).join("")}</ul></div></div>`;
+  return `<div class="dept"><button type="button" class="d-head" id="d-head-${i}" aria-expanded="false" aria-controls="d-body-${i}">${icon("next")}<span class="d-name">${d.name}</span><span class="count">${members.length}</span></button><div class="d-body" id="d-body-${i}" role="region" aria-labelledby="d-head-${i}"><ul>${members.map(memberRow).join("")}</ul></div></div>`;
 });
 // Akordiyon: aynı anda tek departman açık kalır
 $("#departments").addEventListener("click", ev => {
@@ -216,7 +240,14 @@ $("#departments").addEventListener("click", ev => {
   });
 });
 const teamModal = $("#team-modal");
-$("#open-team").addEventListener("click", () => openDlg(teamModal));
+$("#open-team").addEventListener("click", () => {
+  // Pencere her açılışta tüm departmanlar kapalı başlar
+  $$("#departments .dept").forEach(dept => {
+    dept.classList.remove("open");
+    dept.firstElementChild.setAttribute("aria-expanded", false);
+  });
+  openDlg(teamModal);
+});
 // İletişim linkleri data.js'ten bağlanır
 $$("a[data-link]").forEach(el => {
   const url = BIRAI_DATA.links[el.dataset.link];
@@ -257,6 +288,7 @@ function swap(k) {
   box.classList.add("fading");
   swapTimers[k] = setTimeout(() => {
     render(k);
+    box.scrollLeft = 0; // mobil yatay şerit başa döner
     box.classList.remove("fading");
     [...box.children].forEach(el => {
       el.classList.add("swap-in");
@@ -301,18 +333,32 @@ const placeholder = text => `<div class="ph">${icon("photo")}<span>${text}</span
 function showPhoto(i) {
   const n = photos.length;
   current = n ? (i + n) % n : 0;
-  $("#g-stage").innerHTML = n ? `<img src="${photos[current]}" alt="${evTitle} fotoğrafı ${current + 1}">` : placeholder("Fotoğraflar henüz eklenmedi");
+  $("#g-stage").innerHTML = n ? `<img decoding="async" src="${photos[current]}" alt="${evTitle} fotoğrafı ${current + 1}">` : placeholder("Fotoğraflar henüz eklenmedi");
   const img = $("#g-stage img");
   if (img) watch(img, () => { $("#g-stage").innerHTML = placeholder("Bu fotoğraf yüklenemedi"); });
   $("#g-count").textContent = `${current + 1}/${n}`;
   $$("#g-thumbs button").forEach((b, j) => b.setAttribute("aria-current", j === current));
   $("#g-thumbs button[aria-current=true]")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
 }
+const SPEAKER_LIMIT = 4;
+let hiddenCount = 0;
+function setSpeakers(open) {
+  const btn = $("#e-toggle");
+  $("#e-extra").classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", open);
+  btn.innerHTML = `<span>${open ? "Daha Az Göster" : `Daha Fazla Göster (+${hiddenCount})`}</span>${icon("up")}`;
+}
+$("#e-toggle").addEventListener("click", () => {
+  const open = $("#e-toggle").getAttribute("aria-expanded") !== "true";
+  setSpeakers(open);
+  // Kapanınca buton ekranın dışında kalmasın
+  if (!open) setTimeout(() => $("#e-toggle").scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" }), reduceMotion.matches ? 0 : 420);
+});
 function openEvent(e) {
   photos = e.images || []; evTitle = e.title;
   $("#g-bar").hidden = photos.length < 2;
   $("#g-thumbs").hidden = photos.length < 2;
-  put("#g-thumbs", photos, (src, i) => `<button type="button" data-photo="${i}" aria-label="Fotoğraf ${i + 1}"><img src="${src}" alt=""></button>`);
+  put("#g-thumbs", photos, (src, i) => `<button type="button" data-photo="${i}" aria-label="Fotoğraf ${i + 1}"><img decoding="async" loading="lazy" src="${src}" alt=""></button>`);
   $$("#g-thumbs img").forEach(img => watch(img, el => { el.outerHTML = icon("photo"); }));
   showPhoto(0);
   put("#e-badges", [["cal", e.date], ["users", e.participants], ["tag", e.cat]].filter(b => b[1]), ([n, t]) => `<span class="pill">${icon(n)}${t}</span>`);
@@ -323,9 +369,16 @@ function openEvent(e) {
   $("#e-high-box").hidden = !e.highlights?.length;
   put("#e-high", e.highlights || [], h => `<li>${icon("check")}<span>${h}</span></li>`);
   $("#e-speak-box").hidden = !e.speakers?.length;
-  put("#e-speakers", e.speakers || [], s => `<li>${s.photo ? `<img class="ava" src="${s.photo}" data-name="${s.name}" alt="">` : avatar(s.name)}<span class="who"><b>${s.name}</b>${s.role ? `<small>${s.role}</small>` : ""}</span>${s.linkedin ? `<a href="${s.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} LinkedIn profili">${icon("linkedin")}</a>` : ""}</li>`);
+  const speakers = e.speakers || [];
+  const speakerCard = s => `<li>${s.photo ? `<img class="ava" decoding="async" loading="lazy" src="${s.photo}" data-name="${s.name}" alt="">` : avatar(s.name)}<span class="who"><b>${s.name}</b>${s.role ? `<small>${s.role}</small>` : ""}</span>${s.linkedin ? `<a href="${s.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} LinkedIn profili">${icon("linkedin")}</a>` : ""}</li>`;
+  put("#e-speakers", speakers.slice(0, SPEAKER_LIMIT), speakerCard);
+  put("#e-speakers-more", speakers.slice(SPEAKER_LIMIT), speakerCard);
+  $$("#e-speakers-more li").forEach((li, i) => li.style.setProperty("--d", `${Math.min(i * 40, 240)}ms`));
+  hiddenCount = Math.max(0, speakers.length - SPEAKER_LIMIT);
+  $("#e-toggle").hidden = !hiddenCount;
+  setSpeakers(false); // pencere her açılışta ilk 4 kişiyle başlar
   // Fotoğraf yüklenemezse baş harf avatarına dön
-  $$("#e-speakers img.ava").forEach(img => watch(img, el => { el.outerHTML = avatar(el.dataset.name); }));
+  $$("#e-speak-box img.ava").forEach(img => watch(img, el => { el.outerHTML = avatar(el.dataset.name); }));
   openDlg(evModal);
   evModal.scrollTop = 0;
 }
@@ -384,7 +437,13 @@ $("#copy").addEventListener("click", async () => {
 
 const menu = $("#menu"), nav = $("#nav");
 menu.addEventListener("click", () => menu.setAttribute("aria-expanded", nav.classList.toggle("open")));
-nav.addEventListener("click", () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", false); });
+const closeMenu = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", false); };
+nav.addEventListener("click", closeMenu);
+// Mobil: menü dışına dokununca veya Escape ile kapanır
+document.addEventListener("click", e => {
+  if (window.matchMedia("(max-width: 768px)").matches && !e.target.closest("#nav, #menu")) closeMenu();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) closeMenu(); });
 const spy = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) $$("#nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + e.target.id));
 }), { rootMargin: "-40% 0px -55%" });

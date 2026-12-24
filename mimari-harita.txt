@@ -1,12 +1,14 @@
 BirAI WEB SİTESİ · MİMARİ HARİTA
 
 birai-site/
-├── index.html         Sayfa iskeleti, bölümler, menü, footer, SVG ikonlar
+├── index.html         Sayfa iskeleti, menü, pencereler, footer
 ├── style.css          Aqua görünümü, renkler, mobil kuralları
-├── data.js            Tüm içerik (BIRAI_DATA)
-├── app.js             Veriyi sayfaya basar; filtre, arama, menü, kopyalama
+├── data.js            Etkinlik ve ekip içeriği (BIRAI_DATA)
+├── app.js             Veriyi sayfaya basar; filtre, menü, pencereler
+├── certificates.js    Sertifika ayarları ve işlemleri
+├── sertifikalar.txt   Zirve katılımcı listesi
 ├── mimari-harita.txt  Bu rehber
-└── img/               logo.webp, hero-mac.jpg, fotoğraflar
+└── img/               logo.webp, hero-mac.jpg, sertifika-zirve.png, fotoğraflar
 
 NE DEĞİŞECEK → NEREYE DOKUNULACAK (data.js)
 Yeni yaklaşan etkinlik  → upcoming listesine bir satır
@@ -29,3 +31,8 @@ Logo: img/logo.webp dosyasını aynı adla değiştirin.
 YAYINLAMA
 Klasörün İÇİNDEKİLERİ reponun köküne yükleyin, sonra
 Settings → Pages → Deploy from a branch → main / root.
+
+SERTİFİKA
+Ayarlar → certificates.js (CERTIFICATE_CONFIG)
+Katılımcılar → sertifikalar.txt veya data/katilimcilar/*.txt (etkinlik başına bir dosya)
+Boş sertifika → img/sertifika-zirve.png
