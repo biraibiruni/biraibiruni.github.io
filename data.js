@@ -88,7 +88,7 @@ const BIRAI_DATA = {
       highlights: ["Kampüste yüz yüze ilk tanışma", "Yeni dönem için yeni yol arkadaşları"],
       speakers: []}],
   coreTeam: [
-    {name:"Fatih Kadim Çelik", role:"Kulüp Başkanı", dept:"Bilgisayar Mühendisliği • 1. Sınıf", photo:"img/fatihkadimcelik.webp"},
+    {name:"Fatih Kadim Çelik", role:"Kulüp Başkanı", dept:"Eczacılık • 1. Sınıf", photo:"img/fatihkadimcelik.webp"},
     {name:"İclal Sarı", role:"Kulüp Eş Başkanı", dept:"Ergoterapi • 1. Sınıf", photo:"img/iclalsari.webp"},
     {name:"Emirhan Efe Altay", role:"Kulüp Başkan Yardımcısı", dept:"Bilgisayar Mühendisliği • 1. Sınıf", photo:"img/emirhanefealtay.webp"}],
   // Departman üyeleri. Yönetim ve Denetim Kurulu coreTeam'den otomatik gelir (buraya tekrar yazmayın).
