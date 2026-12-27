@@ -807,3 +807,48 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.classList.toggle("kb", window.innerHeight - vv.height > 150);
   });
 });
+
+/* ===== MOBİL ŞERİT KAYDIRMA ÇUBUĞU ===== */
+["upcoming", "past"].forEach(id => {
+  const strip = document.getElementById(id);
+  const bar = document.createElement("div");
+  bar.className = "hbar";
+  bar.setAttribute("aria-hidden", "true");
+  bar.innerHTML = '<div class="hbar-track"><div class="hbar-thumb"></div></div>';
+  strip.after(bar);
+  strip.classList.add("has-hbar");
+  const track = bar.firstChild, thumb = track.firstChild;
+
+  const update = () => {
+    const max = strip.scrollWidth - strip.clientWidth;
+    bar.hidden = max <= 1; // kaydırılacak bir şey yoksa çubuk da yok
+    if (bar.hidden || !track.clientWidth) return;
+    const inner = track.clientWidth - 4;
+    const size = Math.max(40, inner * strip.clientWidth / strip.scrollWidth);
+    thumb.style.width = size + "px";
+    thumb.style.transform = `translateX(${2 + (inner - size) * Math.min(1, Math.max(0, strip.scrollLeft / max))}px)`;
+  };
+
+  // Çubuğa dokunma ve sürükleme
+  const move = e => {
+    const r = track.getBoundingClientRect(), size = thumb.offsetWidth;
+    const ratio = (e.clientX - r.left - size / 2) / (r.width - size);
+    strip.scrollLeft = Math.min(1, Math.max(0, ratio)) * (strip.scrollWidth - strip.clientWidth);
+  };
+  bar.addEventListener("pointerdown", e => {
+    bar.setPointerCapture(e.pointerId);
+    strip.style.scrollSnapType = "none";
+    move(e);
+  });
+  bar.addEventListener("pointermove", e => { if (bar.hasPointerCapture(e.pointerId)) move(e); });
+  bar.addEventListener("lostpointercapture", () => { strip.style.scrollSnapType = ""; });
+
+  strip.addEventListener("scroll", update, { passive: true });
+  new MutationObserver(update).observe(strip, { childList: true }); // filtre değişince
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(update);
+    ro.observe(strip);
+    ro.observe(track);
+  } else window.addEventListener("resize", update);
+  update();
+});

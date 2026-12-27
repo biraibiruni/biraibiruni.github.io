@@ -54,6 +54,11 @@ Kapanış               → hepsi bitince hemen; bitmeyen varsa 5. saniyede (ind
 Shimmer ve fade-in    → style.css (img-wait, img-in sınıfları)
 Not                   → görsellere loading="lazy" eklemeyin
 
+MOBİL EKLER
+Şerit kaydırma çubuğu → app.js sonu + style.css (hbar sınıfları)
+Telefon yatay uyarısı → index.html (#rotate ve altındaki script) + style.css
++N kartı (tablet)     → style.css sonu
+
 SERTİFİKA
 Pencere             → index.html (cert-modal)
 Ayarlar             → data.js (CERTIFICATE_CONFIG): şablon yolu, ad ve kod konumu, yazı tipi
