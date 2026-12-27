@@ -94,39 +94,134 @@ $$("img.logo").forEach(img => {
   watch(img, () => { const s = document.createElement("span"); s.innerHTML = '<svg class="logo" viewBox="0 0 24 24" role="img" aria-label="BirAI"><path d="M12 2q2 8 10 10-8 2-10 10-2-8-10-10 8-2 10-10z" fill="#1062BD"/></svg>'; img.replaceWith(s.firstChild); });
 });
 
-// Hero slaytı: 4 saniyede bir crossfade, fare üzerindeyken durur
+// ===== KAYDIRMALI GALERİ (hero ve etkinlik penceresi ortak kullanır) =====
+// Mevcut ve komşu fotoğraf yan yana kayar; sondan başa geçiş de tek adımdır.
+function carousel(box, { onChange, onDragStart, onDragEnd, ready = () => true }) {
+  let cells = [], index = 0, drag = null;
+  const place = (cell, x, animate) => {
+    cell.classList.add("show");
+    cell.style.transition = animate ? "" : "none";
+    cell.style.transform = `translate3d(${x},0,0)`;
+  };
+  const only = (...keep) => cells.forEach(c => { if (!keep.includes(c)) c.classList.remove("show"); });
+  const settle = () => { if (!cells.length) return; only(cells[index]); place(cells[index], "0px", false); };
+  const step = dir => { // hazır olan ilk komşu; yoksa null
+    const n = cells.length;
+    for (let k = 1; k < n; k++) {
+      const j = (index + dir * k + n * n) % n;
+      if (ready(j)) return j;
+    }
+    return null;
+  };
+  function go(i, dir) {
+    const n = cells.length;
+    if (!n || drag) return;
+    i = (i + n) % n;
+    if (i === index) return;
+    dir ||= i > index ? 1 : -1;
+    settle();
+    const from = cells[index], to = cells[i];
+    place(to, `${dir * 100}%`, false);
+    void box.offsetWidth; // başlangıç konumunu uygulat ki geçiş çalışsın
+    place(from, `${-dir * 100}%`, true);
+    place(to, "0px", true);
+    index = i;
+    onChange(i);
+  }
+  function set(list, i = 0) {
+    cells = list; index = i; drag = null;
+    box.classList.remove("dragging");
+    box.classList.toggle("swipeable", list.length > 1);
+    if (!list.length) return;
+    box.replaceChildren(...list);
+    settle();
+    onChange(index);
+  }
+  box.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0 || cells.length < 2) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, locked: false, next: null, dir: 1 };
+    box.setPointerCapture(e.pointerId); // fare dışarıda bırakılsa da yakalanır
+    box.classList.add("dragging");
+    settle();
+    onDragStart?.();
+  });
+  box.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.locked) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx)) return finish(e); // dikey hareket: sayfaya bırak
+      drag.locked = true;
+    }
+    drag.dx = dx;
+    drag.dir = dx < 0 ? 1 : -1;
+    drag.next = step(drag.dir);
+    if (drag.next === null) return;
+    only(cells[index], cells[drag.next]);
+    place(cells[index], `${dx}px`, false);
+    place(cells[drag.next], `calc(${drag.dir * 100}% + ${dx}px)`, false);
+  });
+  function finish(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { locked, next, dir, dx } = drag;
+    drag = null;
+    box.classList.remove("dragging");
+    if (locked && next !== null) {
+      const passed = e.type === "pointerup" && Math.abs(dx) >= Math.min(50, box.clientWidth * .15) && Math.sign(dx) === -dir;
+      void box.offsetWidth;
+      place(cells[index], passed ? `${-dir * 100}%` : "0px", true);
+      place(cells[next], passed ? "0px" : `${dir * 100}%`, true);
+      if (passed) { index = next; onChange(index); }
+    }
+    onDragEnd?.(e);
+  }
+  box.addEventListener("pointerup", finish);
+  box.addEventListener("pointercancel", finish);
+  return { set, go, step };
+}
+const makeCell = img => {
+  const cell = document.createElement("div");
+  cell.className = "cell";
+  img.draggable = false;
+  cell.append(img);
+  return cell;
+};
+
+// Hero slaytı: 4 saniyede bir kayar, fare üzerindeyken durur
 const slideBox = $("#slides"), dotBox = $("#dots");
 let slides = [], slide = 0, slideTimer, slidePaused = false;
-function showSlide(i) {
-  slide = i;
-  slides.forEach((s, j) => {
-    s.img.classList.toggle("on", j === i);
-    s.img.setAttribute("aria-hidden", j !== i);
-    s.dot.setAttribute("aria-current", j === i);
-  });
-}
+const hero = carousel(slideBox, {
+  ready: i => slides[i].img.naturalWidth > 0, // yüklenmemiş fotoğraf atlanır
+  onChange: i => {
+    slide = i;
+    slides.forEach((s, j) => {
+      s.img.setAttribute("aria-hidden", j !== i);
+      s.dot.setAttribute("aria-current", j === i);
+    });
+  },
+  onDragStart: () => clearInterval(slideTimer),
+  onDragEnd: e => { if (e.pointerType !== "mouse") slidePaused = false; playSlides(); } // süre baştan başlar
+});
 function nextSlide() {
-  // Henüz yüklenmemiş fotoğrafları atlar, boş kare görünmez
-  for (let step = 1; step < slides.length; step++) {
-    const j = (slide + step) % slides.length;
-    if (slides[j].img.naturalWidth) return showSlide(j);
-  }
+  const j = hero.step(1);
+  if (j !== null) hero.go(j, 1);
 }
 function playSlides() {
   clearInterval(slideTimer);
-  if (!slidePaused && !$("dialog[open]") && slides.length > 1) slideTimer = setInterval(nextSlide, 4000);
+  if (!slidePaused && !$("dialog[open]") && !slideBox.classList.contains("dragging") && slides.length > 1) slideTimer = setInterval(nextSlide, 4000);
 }
 function removeSlide(item) {
   const i = slides.indexOf(item);
   slides.splice(i, 1);
-  item.img.remove(); item.dot.remove();
+  item.cell.remove(); item.dot.remove();
   dotBox.hidden = slides.length < 2;
   if (!slides.length) {
     clearInterval(slideTimer);
+    hero.set([]);
     slideBox.innerHTML = `<div class="ph">${icon("photo")}<span>Görsel yüklenemedi</span></div>`;
     return;
   }
-  showSlide(i < slide ? slide - 1 : slide % slides.length);
+  hero.set(slides.map(s => s.cell), i < slide ? slide - 1 : slide % slides.length);
   playSlides();
 }
 const heroList = BIRAI_DATA.heroImages?.length ? BIRAI_DATA.heroImages : [BIRAI_DATA.images.hero];
@@ -134,13 +229,13 @@ slides = heroList.map((src, i) => {
   const img = document.createElement("img"), dot = document.createElement("button");
   img.src = src; img.alt = `BirAI ekip ve etkinlik fotoğrafı ${i + 1}`;
   dot.type = "button"; dot.setAttribute("aria-label", `Fotoğraf ${i + 1}`);
-  const item = { img, dot };
-  dot.addEventListener("click", () => { showSlide(slides.indexOf(item)); playSlides(); });
-  slideBox.append(img); dotBox.append(dot);
+  const item = { img, dot, cell: makeCell(img) };
+  dot.addEventListener("click", () => { hero.go(slides.indexOf(item)); playSlides(); });
+  dotBox.append(dot);
   return item;
 });
 dotBox.hidden = slides.length < 2;
-showSlide(0);
+hero.set(slides.map(s => s.cell));
 [...slides].forEach(item => watch(item.img, () => removeSlide(item)));
 const heroWin = slideBox.closest(".win");
 heroWin.addEventListener("mouseenter", () => { slidePaused = true; playSlides(); });
@@ -272,7 +367,7 @@ function render(k) {
   if (k === "past") {
     const more = $("#more");
     more.hidden = list.length <= LIMIT;
-    more.textContent = expanded ? "Daha Az Göster" : `Daha Fazla Göster (+${list.length - LIMIT})`;
+    more.innerHTML = `<span>${expanded ? "Daha Az Göster" : `Daha Fazla Göster (+${list.length - LIMIT})`}</span>${icon("up")}`;
     more.setAttribute("aria-expanded", expanded);
   }
   put("#" + k, shown, e => `<article class="card ev${k === "past" ? " clickable" : ""}"${k === "past" ? ` data-past="${e.i}"` : ""}><span class="status mono">${e.date}</span>${k === "past" ? pic(e.img || e.images?.[0], catArt(e.cat)) : ""}<span class="mono">${icon("cal")}${e.cat}</span><h3>${e.title}</h3><p>${e.desc}</p><p class="place">${e.place ? icon("pin") + e.place : ""}</p>${k === "upcoming" ? `<button class="btn aqua" data-event="${e.i}">Detaylar ${icon("next")}</button>` : `<button type="button" class="ev-open" aria-haspopup="dialog">Fotoğrafları &amp; Detayları Gör ${icon("next")}</button>`}</article>`);
@@ -338,15 +433,25 @@ $("#more").addEventListener("click", () => {
 const evModal = $("#event-modal");
 let photos = [], current = 0, evTitle = "";
 const placeholder = text => `<div class="ph">${icon("photo")}<span>${text}</span></div>`;
-function showPhoto(i) {
-  const n = photos.length;
-  current = n ? (i + n) % n : 0;
-  $("#g-stage").innerHTML = n ? `<img fetchpriority="high" src="${photos[current]}" alt="${evTitle} fotoğrafı ${current + 1}">` : placeholder("Fotoğraflar henüz eklenmedi");
-  const img = $("#g-stage img");
-  if (img) watch(img, () => { $("#g-stage").innerHTML = placeholder("Bu fotoğraf yüklenemedi"); });
-  $("#g-count").textContent = `${current + 1}/${n}`;
-  $$("#g-thumbs button").forEach((b, j) => b.setAttribute("aria-current", j === current));
-  $("#g-thumbs button[aria-current=true]")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+const gallery = carousel($("#g-stage"), {
+  onChange: i => {
+    current = i;
+    $("#g-count").textContent = `${i + 1}/${photos.length}`;
+    $$("#g-thumbs button").forEach((b, j) => b.setAttribute("aria-current", j === i));
+    $("#g-thumbs button[aria-current=true]")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }
+});
+const showPhoto = (i, dir) => gallery.go(i, dir);
+function loadGallery() {
+  current = 0;
+  const cells = photos.map((src, i) => {
+    const img = document.createElement("img");
+    img.src = src; img.alt = `${evTitle} fotoğrafı ${i + 1}`;
+    return makeCell(img);
+  });
+  gallery.set(cells);
+  if (!cells.length) $("#g-stage").innerHTML = placeholder("Fotoğraflar henüz eklenmedi");
+  cells.forEach(c => watch(c.firstChild, () => { c.innerHTML = placeholder("Bu fotoğraf yüklenemedi"); }));
 }
 const SPEAKER_LIMIT = 4;
 let hiddenCount = 0;
@@ -368,7 +473,7 @@ function openEvent(e) {
   $("#g-thumbs").hidden = photos.length < 2;
   put("#g-thumbs", photos, (src, i) => `<button type="button" data-photo="${i}" aria-label="Fotoğraf ${i + 1}"><img src="${src}" alt=""></button>`);
   $$("#g-thumbs img").forEach(img => watch(img, el => { el.outerHTML = icon("photo"); }));
-  showPhoto(0);
+  loadGallery(); // thumbnail'lardan sonra: aktif çerçeve de işaretlenir
   put("#e-badges", [["cal", e.date], ["users", e.participants], ["tag", e.cat]].filter(b => b[1]), ([n, t]) => `<span class="pill">${icon(n)}${t}</span>`);
   $("#e-title").textContent = e.title;
   $("#e-sub").textContent = e.subtitle || e.desc;
@@ -392,8 +497,8 @@ $("#past").addEventListener("click", ev => {
   const card = ev.target.closest("[data-past]");
   if (card) openEvent(BIRAI_DATA.past[card.dataset.past]);
 });
-$("#g-prev").addEventListener("click", () => showPhoto(current - 1));
-$("#g-next").addEventListener("click", () => showPhoto(current + 1));
+$("#g-prev").addEventListener("click", () => showPhoto(current - 1, -1));
+$("#g-next").addEventListener("click", () => showPhoto(current + 1, 1));
 $("#g-thumbs").addEventListener("click", ev => {
   const b = ev.target.closest("[data-photo]");
   if (b) showPhoto(+b.dataset.photo);
@@ -401,7 +506,8 @@ $("#g-thumbs").addEventListener("click", ev => {
 evModal.addEventListener("keydown", ev => {
   if (photos.length < 2 || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
   ev.preventDefault();
-  showPhoto(current + (ev.key === "ArrowLeft" ? -1 : 1));
+  const dir = ev.key === "ArrowLeft" ? -1 : 1;
+  showPhoto(current + dir, dir);
 });
 
 function openModal(title, text, link, meta) {

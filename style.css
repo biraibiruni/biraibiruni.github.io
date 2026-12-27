@@ -266,8 +266,6 @@ a.loc:hover{border-color:#0052CC;box-shadow:inset 0 1px 0 #fff,0 0 0 3px #3B99FC
 @container (max-width:380px){.mail{gap:10px;padding-inline:12px}.mail-text a{font-size:.82rem}.mail .btn{padding:6px 10px}}
 
 /* Daha Fazla Göster: hover'da Aqua */
-#more{border-color:#8fb8e8;color:#0052CC;background:linear-gradient(#fff,#f2f8ff 48%,#e3f0ff 52%,#f6faff);box-shadow:inset 0 1px 0 #fff,0 4px 12px #0071e326}
-#more:hover{color:#fff;border-color:#005bb8;background:linear-gradient(#5ac8fa,#0071e3);box-shadow:inset 0 1px 0 #ffffff80,0 4px 12px #0071e340}
 #past .ev.enter{animation:card-in .45s cubic-bezier(.22,1,.36,1) both}
 @keyframes card-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
@@ -304,7 +302,7 @@ a.loc:hover{border-color:#0052CC;box-shadow:inset 0 1px 0 #fff,0 0 0 3px #3B99FC
 @media(prefers-reduced-motion:reduce){#upcoming .card{transition:none}#upcoming .card:hover{transform:none}}
 
 /* Ortak buton dili: sakin macOS etkileşimi (zıplama ve parlama dalgası yok) */
-.btn,.btn.aqua,#more,.ev-open,.f,.ico,.g-nav{transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,filter .2s ease,transform .15s ease}
+.btn,.btn.aqua,.ev-open,.f,.ico,.g-nav{transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,filter .2s ease,transform .15s ease}
 .btn .i,.ev-open .i,.idea em .i{transition:transform .15s ease}
 .ev-open::before{transition:opacity .2s ease}
 @media(hover:hover){
@@ -319,17 +317,16 @@ a.loc:hover{border-color:#0052CC;box-shadow:inset 0 1px 0 #fff,0 0 0 3px #3B99FC
 #upcoming.fading,#past.fading{opacity:0;pointer-events:none;transition:opacity .15s ease}
 #upcoming>.swap-in,#past>.swap-in{animation:swap-in .3s cubic-bezier(.22,1,.36,1) both}
 @keyframes swap-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.btn,#more,.ev-open,.f,.ico,.g-nav,.btn .i,.ev-open .i{transition:none}}
+@media(prefers-reduced-motion:reduce){.btn,.ev-open,.f,.ico,.g-nav,.btn .i,.ev-open .i{transition:none}}
 
 /* Hero slaytı */
 .slides{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:linear-gradient(#EDF3FA,#C9D9EE);box-shadow:0 10px 20px -5px #00143233}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform:scale(1.04);opacity:0;transition:opacity .8s ease}
-.slides img.on{opacity:1}
+.slides img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform:scale(1.04)}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;margin:8px 0 -6px}
 .dots button{width:22px;height:22px;display:grid;place-items:center;border:0;background:none;cursor:pointer;border-radius:50%}
 .dots button::before{content:"";width:7px;height:7px;border-radius:50%;background:#B8C0CC;box-shadow:inset 0 1px 2px #0004;transition:background .3s}
 .dots button[aria-current=true]::before{background:#0052CC}
-@media(prefers-reduced-motion:reduce){.slides img{transition:none}}
+@media(prefers-reduced-motion:reduce){.cell{transition:none!important}}
 
 /* Aktif durum noktası */
 .live-dot{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:#22c55e}
@@ -623,10 +620,10 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 #e-extra>div{min-height:0;overflow:hidden}
 #e-extra.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1),visibility 0s}
 #e-extra.open li{opacity:1;transform:none;transition:opacity .35s ease,transform .4s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0ms)}
-#e-toggle{display:flex;align-items:center;gap:8px;margin:14px auto 0;color:var(--blue)}
-#e-toggle .i{width:14px;height:14px;margin:0;transform:rotate(180deg);transition:transform .35s cubic-bezier(.22,1,.36,1)}
-#e-toggle[aria-expanded="true"] .i{transform:none}
-@media(prefers-reduced-motion:reduce){#e-extra,#e-extra.open,#e-speakers-more li,#e-extra.open li,#e-toggle .i{transition:none}}
+.btn-more{display:flex;align-items:center;gap:8px;margin:14px auto 0;color:var(--blue)}
+.btn-more .i{width:14px;height:14px;margin:0;transform:rotate(180deg);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.btn-more[aria-expanded="true"] .i{transform:none}
+@media(prefers-reduced-motion:reduce){#e-extra,#e-extra.open,#e-speakers-more li,#e-extra.open li,.btn-more .i{transition:none}}
 
 /* Sertifika penceresi */
 #cert-modal{width:min(520px,94vw);max-width:94vw;max-height:min(90vh,90dvh);overflow:hidden;background:#f5f5f7;border-color:#0000002e;border-radius:12px;box-shadow:0 30px 70px #00143259,0 4px 14px #00143226}
@@ -698,7 +695,7 @@ nav a{padding:11px 12px}
 .seg .f{min-height:36px}
 
 /* Butonlar: en az 40px, içerik ortada */
-.hero .btn,#upcoming .btn,#more,.mail .btn,#cert-modal .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.hero .btn,#upcoming .btn,.mail .btn,#cert-modal .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
 .hero .btn .i,#upcoming .btn .i{margin:0}
 #email{padding-block:4px}
 
@@ -706,7 +703,7 @@ nav a{padding:11px 12px}
 dialog .x-close::after{inset:-12px}
 #event-modal,#team-modal{max-height:90vh;max-height:90dvh}
 .g-nav{width:40px;height:40px}
-#e-toggle{min-height:44px;padding-inline:22px}
+.btn-more{min-height:44px;padding-inline:22px}
 
 /* Sertifika */
 .cert-seg button{min-height:34px}
@@ -722,8 +719,8 @@ dialog .x-close::after{inset:-12px}
 #cert-modal.kb .cert-foot small{display:none}
 }
 
-/* Mobil Dock: sosyal ikonlar gizli, kalan 8 ikon daha büyük (≤768px) */
-@media(max-width:768px){
+/* Mobil Dock: sosyal ikonlar gizli, kalan 8 ikon daha büyük (<768px) */
+@media(max-width:767px){
 .dock-items li:has([data-link],[data-mail]){display:none}
 .site-footer .wrap{container-type:inline-size}
 .dock{--gap:clamp(2px,calc((100cqw - 347px) / 8),6px);--ic:min(44px,calc((100cqw - 19px - 8 * var(--gap)) / 8))}
@@ -831,4 +828,30 @@ section{padding:18px 0}
 .head-archive{grid-template-columns:minmax(0,1fr);gap:14px}
 .head-archive .seg,.seg[data-filter="upcoming"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1;grid-row:auto;justify-self:stretch;gap:8px;width:100%}
 .head-archive .f,.seg[data-filter="upcoming"] .f{margin:0;min-height:44px;padding:9px 6px;border-radius:8px;font-size:.9rem}
+}
+
+/* ===== SÜRÜKLEYEREK FOTOĞRAF DEĞİŞTİRME (hero ve etkinlik galerisi) ===== */
+#slides,#g-stage{touch-action:pan-y pinch-zoom}
+.swipeable{cursor:grab}
+.swipeable.dragging{cursor:grabbing}
+.swipeable img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.slides,#g-stage{position:relative;overflow:hidden}
+.cell{position:absolute;inset:0;overflow:hidden;visibility:hidden;transition:transform .35s cubic-bezier(.25,.46,.45,.94)}
+.cell.show{visibility:visible}
+
+/* ===== TABLET (768–1024px): hero ve iletişim taşma düzeltmesi ===== */
+@media(min-width:768px) and (max-width:1024px){
+.hero{overflow-x:hidden;overflow-x:clip}
+.hgrid>*,.hero .win,#iletisim .g2>*{min-width:0;max-width:100%}
+.hero .win,.hero .slides{width:100%}
+#iletisim .card{padding:18px}
+#iletisim .card>.title{margin:-18px -18px 14px}
+#iletisim .socials,#iletisim .mail-text{min-width:0}
+#iletisim .tile{display:flex;min-width:0;gap:12px;padding:12px 14px}
+#iletisim .icon-box,#iletisim .mail .btn,#iletisim .go{flex:none}
+}
+/* Tablet dikey: hero ve iletişim tek sütun */
+@media(min-width:768px) and (max-width:1100px) and (orientation:portrait){
+.hero .hgrid,#iletisim .g2{grid-template-columns:minmax(0,1fr)}
+.hero h1{font-size:clamp(3rem,8vw,5rem)}
 }
