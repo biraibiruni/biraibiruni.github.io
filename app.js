@@ -56,7 +56,7 @@ function closeDlg(d) {
   syncHeader(); // pencereyle aynı anda geri gelir
   closeTimers.set(d, setTimeout(() => d.close(), reduceMotion.matches ? 0 : 280));
 }
-window.openDlg = openDlg; // certificates.js de kullanır
+window.openDlg = openDlg; // sertifika bölümü de kullanır
 // Tüm pencereler aynı dört yolla ve aynı animasyonla kapanır: kırmızı düğme, arka plan, Escape, "Kapat"
 const outside = (d, ev) => {
   const r = d.getBoundingClientRect();
@@ -72,7 +72,7 @@ $$("dialog").forEach(d => {
   });
   d.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.preventDefault(); closeDlg(d); } });
   d.addEventListener("cancel", e => { e.preventDefault(); closeDlg(d); });
-  d.addEventListener("submit", e => { e.preventDefault(); closeDlg(d); }); // "Kapat" formu
+  d.addEventListener("submit", e => { if (e.target.method === "dialog") { e.preventDefault(); closeDlg(d); } }); // yalnızca "Kapat" formu
   d.addEventListener("close", () => {
     if (!d.open) d.classList.remove("is-open");
     syncHeader();
@@ -542,4 +542,162 @@ Promise.allSettled([
   ...[...document.images, ...critical].map(waitImage),
   Promise.allSettled(fonts.map(f => document.fonts.load(f, "Aağışİ"))).then(() => document.fonts.ready)
 ]).then(() => window.finishPreloader?.());
+});
+
+// ===== SERTİFİKA SİSTEMİ =====
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = s => document.querySelector(s);
+  const modal = $("#cert-modal"), events = CERTIFICATE_CONFIG.events;
+  const msg = $("#cert-msg"), result = $("#cert-result"), canvas = $("#cert-canvas");
+  const forms = { get: $("#cert-get"), check: $("#cert-check") };
+  const JSPDF = "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js";
+  let fileName = "sertifika", request = 0; // request: eski bir aramanın geç gelen sonucu yok sayılır
+
+  events.forEach((ev, i) => $("#cert-event").add(new Option(ev.title, i)));
+
+  // Büyük/küçük harf, fazla boşluk ve Türkçe karakter farkı eşleşmeyi bozmasın
+  const fold = s => s.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
+  const cleanMail = s => s.trim().toLowerCase();
+  const hash = async mail => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cleanMail(mail))))]
+    .map(b => b.toString(16).padStart(2, "0")).join("");
+  window.BiraiCert = { hash };
+
+  async function participants(ev) {
+    const res = await fetch(ev.participants, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`${ev.participants}: ${res.status}`);
+    return (await res.text()).split(/\r?\n/).map(l => l.trim())
+      .filter(l => l && !l.startsWith("#"))
+      .map(l => l.split(",").map(p => p.trim()))
+      .filter(p => p.length >= 3)
+      .map(p => ({ code: p.pop(), mail: p.pop(), name: p.join(", ") }));
+  }
+
+  const clear = () => { request++; msg.textContent = ""; result.hidden = true; };
+
+  function setTab(tab) {
+    clear();
+    modal.querySelectorAll("[data-tab]").forEach(b => {
+      b.classList.toggle("on", b.dataset.tab === tab);
+      b.setAttribute("aria-pressed", b.dataset.tab === tab);
+    });
+    Object.entries(forms).forEach(([k, f]) => { f.hidden = k !== tab; });
+  }
+  modal.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  Object.values(forms).forEach(f => f.addEventListener("input", clear));
+
+  const open = () => { window.openDlg(modal); $(".cert-scroll").scrollTop = 0; };
+  document.querySelectorAll("[data-cert]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); open(); }));
+  if (location.hash === "#sertifika") open(); // paylaşılan bağlantı
+
+  const loadImage = src => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Şablon yüklenemedi: " + src));
+    img.src = src;
+  });
+
+  async function draw(ev, name, code) {
+    const fields = [[ev.name, name], [ev.code, code]];
+    const [img] = await Promise.all([
+      loadImage(ev.imageUrl),
+      // yazı tipi gelmezse sistem yazı tipiyle devam edilir
+      ...fields.map(([f, text]) => document.fonts.load(`${f.weight} ${f.size}px "${f.family}"`, text).catch(() => {}))
+    ]);
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    fields.forEach(([f, text]) => {
+      let size = f.size;
+      const font = () => { ctx.font = `${f.weight} ${size}px "${f.family}", sans-serif`; };
+      font();
+      while (size > f.minSize && ctx.measureText(text).width > f.maxWidth) { size -= 2; font(); }
+      ctx.fillStyle = f.color;
+      ctx.fillText(text, f.x, f.y, f.maxWidth);
+    });
+  }
+
+  forms.get.addEventListener("submit", async e => {
+    e.preventDefault();
+    clear();
+    const id = request, ev = events[$("#cert-event").value];
+    const name = fold($("#cert-name").value), mail = cleanMail($("#cert-mail").value);
+    msg.textContent = "Kontrol ediliyor…";
+    try {
+      const [list, digest] = await Promise.all([participants(ev), crypto.subtle ? hash(mail) : ""]);
+      const p = list.find(x => fold(x.name) === name && (cleanMail(x.mail) === mail || cleanMail(x.mail) === digest));
+      if (id !== request) return;
+      if (!p) { msg.textContent = "Kayıt bulunamadı. Ad soyad ve e-postanı kayıttaki gibi yazdığından emin ol."; return; }
+      await draw(ev, p.name, p.code);
+      if (id !== request) return;
+      fileName = `BirAI-${p.code}`.replace(/[^\w-]+/g, "-");
+      $("#cert-code").value = p.code;
+      $("#cert-copy").textContent = "Kopyala";
+      msg.textContent = "Sertifikan hazır.";
+      result.hidden = false;
+      result.scrollIntoView({ block: "nearest" });
+    } catch (err) {
+      console.error(err);
+      if (id === request) msg.textContent = "Sertifika hazırlanamadı. Bağlantını kontrol edip tekrar dene.";
+    }
+  });
+
+  forms.check.addEventListener("submit", async e => {
+    e.preventDefault();
+    clear();
+    const id = request, code = $("#cert-query").value.trim().toUpperCase();
+    msg.textContent = "Kontrol ediliyor…";
+    try {
+      const lists = await Promise.all(events.map(async ev => (await participants(ev)).map(p => ({ ...p, title: ev.title }))));
+      const p = lists.flat().find(x => x.code.toUpperCase() === code);
+      if (id === request) msg.textContent = p ? `✓ Geçerli sertifika: ${p.name} · ${p.title}` : "Bu kodla eşleşen sertifika bulunamadı.";
+    } catch (err) {
+      console.error(err);
+      if (id === request) msg.textContent = "Liste yüklenemedi. Daha sonra tekrar dene.";
+    }
+  });
+
+  $("#cert-copy").addEventListener("click", async () => {
+    const field = $("#cert-code");
+    try { await navigator.clipboard.writeText(field.value); $("#cert-copy").textContent = "Kopyalandı"; }
+    catch { field.select(); }
+  });
+
+  $("#cert-png").addEventListener("click", () => canvas.toBlob(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName + ".png";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }, "image/png"));
+
+  // jsPDF yalnızca ilk PDF isteğinde indirilir
+  const loadPdf = () => window.jspdf ? Promise.resolve() : new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = JSPDF; s.onload = resolve;
+    s.onerror = () => { s.remove(); reject(new Error("jsPDF yüklenemedi")); };
+    document.head.append(s);
+  });
+  $("#cert-pdf").addEventListener("click", async () => {
+    try {
+      await loadPdf();
+      const { width: w, height: h } = canvas;
+      const pdf = new window.jspdf.jsPDF({ orientation: w > h ? "landscape" : "portrait", unit: "px", format: [w, h], hotfixes: ["px_scaling"] });
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, w, h);
+      pdf.save(fileName + ".pdf");
+    } catch (err) {
+      console.error(err);
+      msg.textContent = "PDF oluşturulamadı. PNG olarak indirebilirsin.";
+    }
+  });
+
+  // Mobil klavye açıkken pencere görünen alanın üstüne oturur (style.css: #cert-modal.kb)
+  const vv = window.visualViewport;
+  vv?.addEventListener("resize", () => {
+    modal.style.setProperty("--vv-top", vv.offsetTop + "px");
+    modal.style.setProperty("--vv-h", vv.height + "px");
+    modal.classList.toggle("kb", window.innerHeight - vv.height > 150);
+  });
 });
