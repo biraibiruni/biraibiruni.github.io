@@ -88,7 +88,6 @@ function watch(img, fallback) {
   };
   if (img.complete && !img.naturalWidth) fail(); else img.addEventListener("error", fail, { once: true });
 }
-const avatar = name => `<span class="ava" aria-hidden="true">${initials(name)}</span>`;
 
 // Logo yüklenemezse kırık görsel yerine "BirAI" yazısı
 $$("img.logo").forEach(img => {
@@ -379,15 +378,13 @@ function openEvent(e) {
   put("#e-high", e.highlights || [], h => `<li>${icon("check")}<span>${h}</span></li>`);
   $("#e-speak-box").hidden = !e.speakers?.length;
   const speakers = e.speakers || [];
-  const speakerCard = s => `<li>${s.photo ? `<img class="ava" src="${s.photo}" data-name="${s.name}" alt="">` : avatar(s.name)}<span class="who"><b>${s.name}</b>${s.role ? `<small>${s.role}</small>` : ""}</span>${s.linkedin ? `<a href="${s.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} LinkedIn profili">${icon("linkedin")}</a>` : ""}</li>`;
+  const speakerCard = s => `<li><span class="who"><b>${s.name}</b>${s.role ? `<small>${s.role}</small>` : ""}</span>${s.linkedin ? `<a href="${s.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} LinkedIn profili">${icon("linkedin")}</a>` : ""}</li>`;
   put("#e-speakers", speakers.slice(0, SPEAKER_LIMIT), speakerCard);
   put("#e-speakers-more", speakers.slice(SPEAKER_LIMIT), speakerCard);
   $$("#e-speakers-more li").forEach((li, i) => li.style.setProperty("--d", `${Math.min(i * 40, 240)}ms`));
   hiddenCount = Math.max(0, speakers.length - SPEAKER_LIMIT);
   $("#e-toggle").hidden = !hiddenCount;
   setSpeakers(false); // pencere her açılışta ilk 4 kişiyle başlar
-  // Fotoğraf yüklenemezse baş harf avatarına dön
-  $$("#e-speak-box img.ava").forEach(img => watch(img, el => { el.outerHTML = avatar(el.dataset.name); }));
   openDlg(evModal);
   evModal.scrollTop = 0;
 }

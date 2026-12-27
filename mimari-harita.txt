@@ -17,8 +17,7 @@ birai-site/
     ├── itu-cekirdek-1.webp, -2.webp
     ├── itu-zirve-1.webp, -2.webp
     ├── tanitim-1.webp … -6.webp
-    ├── dl101-1.webp, linkedin-1.jpg, mevlut-1.jpg
-    └── konusmaci-*.jpg            Konuşmacı fotoğrafları
+    └── dl101-1.webp, linkedin-1.jpg, mevlut-1.jpg
 
 NE DEĞİŞECEK → NEREYE DOKUNULACAK (data.js)
 Yeni yaklaşan etkinlik  → upcoming listesine bir satır
@@ -26,6 +25,7 @@ Biten etkinlik          → upcoming'den sil, past listesine ekle
 Kategori (cat)          → Program/Tanıtım, Eğitim, Zirve, Gezi, Kariyer
 Ana 3 ekip kartı        → coreTeam
 Diğer ekip üyeleri      → departments → members (+N otomatik)
+Konuşmacılar            → past → speakers (name, role, linkedin); kartta yalnızca ad ve unvan (fotoğraf/avatar yok)
 Fotoğraf                → img/ içine koyun, img: "img/ad.jpg" yazın
 Üyelik adımları         → membership (açıklama + görsel)
 Hero slayt fotoğrafları → heroImages (boşsa images.hero)
