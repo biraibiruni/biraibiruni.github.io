@@ -752,7 +752,7 @@ dialog .x-close::after{inset:-12px}
 #join-modal .lights>:nth-child(2){background:#FFBD2E;border-color:#dea123}
 #join-modal .lights>:nth-child(3){background:#27C93F;border-color:#1aab29}
 #join-modal{width:min(720px,94vw);overflow:hidden;border-radius:14px}
-.join-scroll{max-height:calc(88vh - 40px);max-height:calc(88dvh - 40px);overflow-y:auto;overscroll-behavior:contain;padding:56px 40px 40px;background:#fff}
+.join-scroll{max-height:calc(88vh - 40px);max-height:calc(88dvh - 40px);overflow-y:auto;overscroll-behavior:contain;padding:32px 40px 40px;background:#fff}
 .join-hero.win-body{padding:0;margin-bottom:48px;text-align:center}
 .join-hero p{width:100%;max-width:34rem;margin-inline:auto}
 #join-steps{list-style:none;display:grid;gap:48px}
@@ -765,7 +765,7 @@ p.join-shot{aspect-ratio:auto;padding:40px 16px;text-align:center;color:var(--gr
 #join-modal .cta{margin-top:48px}
 #join-modal .cta h2{font-size:clamp(22px,4vw,30px);line-height:1.25;margin-bottom:10px;text-wrap:balance}
 html.lock #join-modal .cta::before,html.lock #join-modal .cta::after{animation-play-state:running}
-@media(max-width:600px){.join-scroll{padding:48px 16px 24px}.join-hero.win-body{margin-bottom:32px}#join-steps{gap:32px}#join-modal .cta{margin-top:32px}}
+@media(max-width:600px){.join-scroll{padding:24px 16px}.join-hero.win-body{margin-bottom:32px}#join-steps{gap:32px}#join-modal .cta{margin-top:32px}}
 
 /* Üyelik penceresi: mobil ölçek (masaüstü etkilenmez) */
 @media(max-width:768px){
