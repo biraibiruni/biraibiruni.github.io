@@ -272,7 +272,7 @@ function render(k) {
   if (k === "past") {
     const more = $("#more");
     more.hidden = list.length <= LIMIT;
-    more.textContent = expanded ? "Daha Az Göster" : "Daha Fazla Göster";
+    more.textContent = expanded ? "Daha Az Göster" : `Daha Fazla Göster (+${list.length - LIMIT})`;
     more.setAttribute("aria-expanded", expanded);
   }
   put("#" + k, shown, e => `<article class="card ev${k === "past" ? " clickable" : ""}"${k === "past" ? ` data-past="${e.i}"` : ""}><span class="status mono">${e.date}</span>${k === "past" ? pic(e.img || e.images?.[0], catArt(e.cat)) : ""}<span class="mono">${icon("cal")}${e.cat}</span><h3>${e.title}</h3><p>${e.desc}</p><p class="place">${e.place ? icon("pin") + e.place : ""}</p>${k === "upcoming" ? `<button class="btn aqua" data-event="${e.i}">Detaylar ${icon("next")}</button>` : `<button type="button" class="ev-open" aria-haspopup="dialog">Fotoğrafları &amp; Detayları Gör ${icon("next")}</button>`}</article>`);

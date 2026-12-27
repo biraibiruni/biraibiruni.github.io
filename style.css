@@ -808,3 +808,27 @@ img.img-in{animation:img-in .45s ease}
 @keyframes img-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
 @keyframes img-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){img.img-wait,img.img-in{animation:none}}
+
+/* ===== DOCK: dokunma/basılı tutma vurgusu kapalı (tablet ve telefon) ===== */
+.dock,.dock *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.dock a{-webkit-user-drag:none}
+.dock ::selection{background:transparent}
+.dk-tip{color:#fff}
+
+/* ===== TABLET DİKEY (601–1100px, dokunmatik). Telefon ve masaüstünü etkilemez ===== */
+@media (min-width:601px) and (max-width:1100px) and (orientation:portrait) and (pointer:coarse){
+/* Hero */
+.hero{padding:clamp(28px,4.5vw,52px) 0 clamp(20px,3vw,36px)}
+.hero .hgrid{gap:clamp(28px,4.5vw,48px)}
+.hero h1{font-size:clamp(3.2rem,9vw,5.6rem);line-height:1.14;margin:0 0 clamp(16px,2.5vw,26px)}
+.hero p{max-width:34em;font-size:clamp(1.1rem,2.3vw,1.4rem);line-height:1.6;margin-bottom:clamp(22px,3.5vw,34px)}
+.hero .row{gap:14px}
+.hero .btn{min-height:52px;padding:13px clamp(22px,3.5vw,34px);font-size:clamp(1rem,2vw,1.15rem)}
+
+/* Filtreler: 3 sütun × 2 satır */
+section{padding:18px 0}
+.hero{padding-bottom:clamp(20px,3vw,36px)}
+.head-archive{grid-template-columns:minmax(0,1fr);gap:14px}
+.head-archive .seg,.seg[data-filter="upcoming"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1;grid-row:auto;justify-self:stretch;gap:8px;width:100%}
+.head-archive .f,.seg[data-filter="upcoming"] .f{margin:0;min-height:44px;padding:9px 6px;border-radius:8px;font-size:.9rem}
+}

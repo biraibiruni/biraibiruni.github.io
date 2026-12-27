@@ -64,7 +64,7 @@ const BIRAI_DATA = {
       highlights: ["Oyun sektöründen deneyim paylaşımı", "Kariyer ve girişimcilik üzerine sohbet", "Soru-cevap bölümü"],
       speakers: [
         { name: "Mevlüt Dinç", role: "Video Oyun Tasarımcısı", linkedin: "" }]},
-    {cat:"Eğitim", title:"Linkedin Eğitimi: Kariyer Canavarı Olmak", date:"11 Kasım 2026", desc:"Profilini güçlendirmek ve doğru ağ kurmak üzerine pratik bir kariyer eğitimi.", place:"Webinar / Online", img:"",
+    {cat:"Eğitim", title:"LinkedIn Eğitimi: Kariyer Canavarı Olmak", date:"11 Kasım 2026", desc:"Profilini güçlendirmek ve doğru ağ kurmak üzerine pratik bir kariyer eğitimi.", place:"Webinar / Online", img:"",
       subtitle: "Profesyonel profilini güçlendir",
       participants: "",
       images: ["img/linkedin-1.jpg"],
