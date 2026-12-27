@@ -1,0 +1,4 @@
+# BirAI Yapay Zeka Zirvesi 2026 katılımcıları (ÖRNEK VERİ)
+# Ad Soyad, eposta, DOGRULAMA_KODU
+Ayşe Örnek, ayse@example.com, BIRAI-2026-001
+Mehmet Ali Uzunsoyadlıoğlu Deneme, mehmet@example.com, BIRAI-2026-002

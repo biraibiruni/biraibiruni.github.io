@@ -1,0 +1,65 @@
+BirAI WEB SİTESİ · MİMARİ HARİTA
+
+birai-site/
+├── index.html         Sayfa iskeleti, menü, pencereler (Üyelik ve Sertifika dahil), footer
+├── style.css          Aqua görünümü, renkler, pencereler, mobil kuralları
+├── data.js            İçerik ve ayarlar (BIRAI_DATA, CERTIFICATE_CONFIG)
+├── app.js             Veriyi sayfaya basar; filtre, menü, pencereler, sertifika işlemleri
+├── sertifikalar.txt   Zirve katılımcı listesi
+├── mimari-harita.txt  Bu rehber
+└── img/
+    ├── logo.webp                  Logo ve sekme ikonu
+    ├── hero-mac.jpg               Yedek hero görseli
+    ├── sertifika-zirve.png        Boş sertifika şablonu
+    ├── uyelik-1.webp … -5.webp    Üyelik adımları
+    ├── fatihkadimcelik.webp, iclalsari.webp, emirhanefealtay.webp   Ana ekip
+    ├── zirve-1.jpg … -7.jpg       BirAI Zirvesi (1, 2, 3, 7 hero slaytında da)
+    ├── itu-cekirdek-1.webp, -2.webp
+    ├── itu-zirve-1.webp, -2.webp
+    ├── tanitim-1.webp … -6.webp
+    ├── dl101-1.webp, linkedin-1.jpg, mevlut-1.jpg
+    └── konusmaci-*.jpg            Konuşmacı fotoğrafları
+
+NE DEĞİŞECEK → NEREYE DOKUNULACAK (data.js)
+Yeni yaklaşan etkinlik  → upcoming listesine bir satır
+Biten etkinlik          → upcoming'den sil, past listesine ekle
+Kategori (cat)          → Program/Tanıtım, Eğitim, Zirve, Gezi, Kariyer
+Ana 3 ekip kartı        → coreTeam
+Diğer ekip üyeleri      → departments → members (+N otomatik)
+Fotoğraf                → img/ içine koyun, img: "img/ad.jpg" yazın
+Üyelik adımları         → membership (açıklama + görsel)
+Hero slayt fotoğrafları → heroImages (boşsa images.hero)
+Manifesto / kartlar     → manifesto, pillars
+İstatistikler           → stats
+Sosyal medya ve form    → links
+Sosyal kullanıcı adları → socialNames
+E-posta                 → email
+Sertifika etkinlikleri  → CERTIFICATE_CONFIG (dosyanın sonunda)
+
+Başlıklar, hero metni, CTA ve adres: index.html
+Renkler ve boyutlar: style.css
+Logo: img/logo.webp dosyasını aynı adla değiştirin.
+
+YAYINLAMA
+Klasörün İÇİNDEKİLERİ reponun köküne yükleyin, sonra
+Settings → Pages → Deploy from a branch → main / root.
+Eski certificates.js dosyasını repodan da silin.
+data.js veya app.js değişince index.html'deki ?v= sayısını artırın.
+
+SERTİFİKA
+Pencere             → index.html (cert-modal)
+Ayarlar             → data.js (CERTIFICATE_CONFIG): şablon yolu, ad ve kod konumu, yazı tipi
+İşlemler            → app.js sonundaki "SERTİFİKA SİSTEMİ" bölümü
+Görünüm             → style.css (cert- sınıfları)
+Katılımcılar        → sertifikalar.txt veya data/katilimcilar/*.txt (etkinlik başına bir dosya)
+Satır biçimi        → Ad Soyad, e-posta (veya SHA-256 özeti), KOD
+E-posta özeti       → tarayıcı konsolunda: await BiraiCert.hash("ornek@eposta.com")
+Boş sertifika       → img/sertifika-zirve.png
+Not: PDF indirme, jsPDF kütüphanesini internetten (jsDelivr) yükler.
+
+ÜYELİK
+Pencere metinleri ve başvuru linki → index.html (join-modal)
+Adım açıklamaları   → data.js (membership)
+Görseller           → img/uyelik-1.webp … uyelik-5.webp
+Açılış              → app.js
+Görünüm             → style.css (join- sınıfları)
