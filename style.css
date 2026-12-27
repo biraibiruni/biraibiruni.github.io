@@ -766,3 +766,21 @@ p.join-shot{aspect-ratio:auto;padding:40px 16px;text-align:center;color:var(--gr
 #join-modal .cta h2{font-size:clamp(22px,4vw,30px);line-height:1.25;margin-bottom:10px;text-wrap:balance}
 html.lock #join-modal .cta::before,html.lock #join-modal .cta::after{animation-play-state:running}
 @media(max-width:600px){.join-scroll{padding:48px 16px 24px}.join-hero.win-body{margin-bottom:32px}#join-steps{gap:32px}#join-modal .cta{margin-top:32px}}
+
+/* Üyelik penceresi: mobil ölçek (masaüstü etkilenmez) */
+@media(max-width:768px){
+#join-modal .join-hero h2{font-size:24px}
+#join-modal .join-hero p{font-size:13.5px;line-height:1.45}
+#join-modal .join-label{gap:10px;margin-bottom:12px}
+#join-modal .join-label span{width:24px;height:24px;font-size:12px;flex-shrink:0}
+#join-modal .join-label p{font-size:14px;line-height:1.4}
+#join-modal .cta{padding:24px 18px}
+#join-modal .cta h2{font-size:20px}
+#join-modal .cta p{font-size:13px;line-height:1.45}
+#join-modal .cta .btn{font-size:13px;padding:10px 18px;white-space:nowrap;max-width:100%}
+}
+/* Dar telefonlar: buton tek satırda ve kartın içinde kalsın */
+@media(max-width:389px){
+#join-modal .cta{padding-inline:8px}
+#join-modal .cta .btn{font-size:clamp(11px,3.5vw,13px);padding-inline:8px;gap:4px}
+}
