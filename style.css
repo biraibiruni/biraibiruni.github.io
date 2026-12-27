@@ -771,9 +771,6 @@ html.lock #join-modal .cta::before,html.lock #join-modal .cta::after{animation-p
 @media(max-width:768px){
 #join-modal .join-hero h2{font-size:24px}
 #join-modal .join-hero p{font-size:13.5px;line-height:1.45}
-#join-modal .join-label{gap:10px;margin-bottom:12px}
-#join-modal .join-label span{width:24px;height:24px;font-size:12px;flex-shrink:0}
-#join-modal .join-label p{font-size:14px;line-height:1.4}
 #join-modal .cta{padding:24px 18px}
 #join-modal .cta h2{font-size:20px}
 #join-modal .cta p{font-size:13px;line-height:1.45}
@@ -783,4 +780,13 @@ html.lock #join-modal .cta::before,html.lock #join-modal .cta::after{animation-p
 @media(max-width:389px){
 #join-modal .cta{padding-inline:8px}
 #join-modal .cta .btn{font-size:clamp(11px,3.5vw,13px);padding-inline:8px;gap:4px}
+}
+
+/* Üyelik adımları: telefonda tek satır (dosyanın en altında kalmalı) */
+@media(max-width:768px){
+#join-modal{width:96vw;max-width:96vw}
+#join-modal .join-scroll{padding-inline:12px}
+#join-modal #join-steps .join-label{align-items:center;gap:8px;margin-bottom:10px}
+#join-modal #join-steps .join-label span{width:20px;height:20px;font-size:11px;flex-shrink:0}
+#join-modal #join-steps .join-label p{flex:1;min-width:0;padding-top:0;font-size:clamp(11px,calc(3.6vw - 2.1px),13px);letter-spacing:-.02em;line-height:1.3;text-wrap:balance}
 }
