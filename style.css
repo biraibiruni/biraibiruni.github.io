@@ -855,3 +855,7 @@ section{padding:18px 0}
 .hero .hgrid,#iletisim .g2{grid-template-columns:minmax(0,1fr)}
 .hero h1{font-size:clamp(3rem,8vw,5rem)}
 }
+
+/* Hero açıklaması: tek kelime alta düşmesin, 2 satırda dengeli dursun */
+@media(min-width:768px){.hgrid p{text-wrap:balance}}
+@media(min-width:1024px) and (max-width:1365px) and (orientation:landscape){.hgrid p{font-size:min(1.08rem,calc(1.4vw - 1.2px))}}
