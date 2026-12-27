@@ -46,6 +46,14 @@ Settings → Pages → Deploy from a branch → main / root.
 Eski certificates.js dosyasını repodan da silin.
 data.js veya app.js değişince index.html'deki ?v= sayısını artırın.
 
+YÜKLEME EKRANI VE GÖRSELLER
+Görünüm, kapanış      → index.html (#preloader ve altındaki script)
+Neyin bekleneceği     → app.js sonundaki "GÖRSEL YÜKLEME" bölümü
+Beklenenler           → sayfadaki tüm <img>'ler, uyelik-1…5 (data.js membership), yazı tipleri
+Kapanış               → hepsi bitince hemen; bitmeyen varsa 5. saniyede (index.html)
+Shimmer ve fade-in    → style.css (img-wait, img-in sınıfları)
+Not                   → görsellere loading="lazy" eklemeyin
+
 SERTİFİKA
 Pencere             → index.html (cert-modal)
 Ayarlar             → data.js (CERTIFICATE_CONFIG): şablon yolu, ad ve kod konumu, yazı tipi

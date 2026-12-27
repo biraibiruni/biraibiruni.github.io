@@ -802,3 +802,10 @@ html.lock #join-modal .cta::before,html.lock #join-modal .cta::after{animation-p
 #join-modal .cta{padding-inline:12px}
 #join-modal .cta .btn{font-size:clamp(11px,3.5vw,13px);padding-inline:12px}
 }
+
+/* Görsel yükleme: hafif gri shimmer, gelince fade-in. img-wait / img-in sınıflarını app.js ekler */
+img.img-wait{background:linear-gradient(100deg,#eeeef1 35%,#f7f7f9 50%,#eeeef1 65%) 0 0/250% 100%;color:transparent;object-position:-200vw 0!important;animation:img-shimmer 1.4s linear infinite}
+img.img-in{animation:img-in .45s ease}
+@keyframes img-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes img-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){img.img-wait,img.img-in{animation:none}}

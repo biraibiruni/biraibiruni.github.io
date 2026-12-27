@@ -342,7 +342,7 @@ const placeholder = text => `<div class="ph">${icon("photo")}<span>${text}</span
 function showPhoto(i) {
   const n = photos.length;
   current = n ? (i + n) % n : 0;
-  $("#g-stage").innerHTML = n ? `<img decoding="async" src="${photos[current]}" alt="${evTitle} fotoğrafı ${current + 1}">` : placeholder("Fotoğraflar henüz eklenmedi");
+  $("#g-stage").innerHTML = n ? `<img fetchpriority="high" src="${photos[current]}" alt="${evTitle} fotoğrafı ${current + 1}">` : placeholder("Fotoğraflar henüz eklenmedi");
   const img = $("#g-stage img");
   if (img) watch(img, () => { $("#g-stage").innerHTML = placeholder("Bu fotoğraf yüklenemedi"); });
   $("#g-count").textContent = `${current + 1}/${n}`;
@@ -367,7 +367,7 @@ function openEvent(e) {
   photos = e.images || []; evTitle = e.title;
   $("#g-bar").hidden = photos.length < 2;
   $("#g-thumbs").hidden = photos.length < 2;
-  put("#g-thumbs", photos, (src, i) => `<button type="button" data-photo="${i}" aria-label="Fotoğraf ${i + 1}"><img decoding="async" loading="lazy" src="${src}" alt=""></button>`);
+  put("#g-thumbs", photos, (src, i) => `<button type="button" data-photo="${i}" aria-label="Fotoğraf ${i + 1}"><img src="${src}" alt=""></button>`);
   $$("#g-thumbs img").forEach(img => watch(img, el => { el.outerHTML = icon("photo"); }));
   showPhoto(0);
   put("#e-badges", [["cal", e.date], ["users", e.participants], ["tag", e.cat]].filter(b => b[1]), ([n, t]) => `<span class="pill">${icon(n)}${t}</span>`);
@@ -379,7 +379,7 @@ function openEvent(e) {
   put("#e-high", e.highlights || [], h => `<li>${icon("check")}<span>${h}</span></li>`);
   $("#e-speak-box").hidden = !e.speakers?.length;
   const speakers = e.speakers || [];
-  const speakerCard = s => `<li>${s.photo ? `<img class="ava" decoding="async" loading="lazy" src="${s.photo}" data-name="${s.name}" alt="">` : avatar(s.name)}<span class="who"><b>${s.name}</b>${s.role ? `<small>${s.role}</small>` : ""}</span>${s.linkedin ? `<a href="${s.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} LinkedIn profili">${icon("linkedin")}</a>` : ""}</li>`;
+  const speakerCard = s => `<li>${s.photo ? `<img class="ava" src="${s.photo}" data-name="${s.name}" alt="">` : avatar(s.name)}<span class="who"><b>${s.name}</b>${s.role ? `<small>${s.role}</small>` : ""}</span>${s.linkedin ? `<a href="${s.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} LinkedIn profili">${icon("linkedin")}</a>` : ""}</li>`;
   put("#e-speakers", speakers.slice(0, SPEAKER_LIMIT), speakerCard);
   put("#e-speakers-more", speakers.slice(SPEAKER_LIMIT), speakerCard);
   $$("#e-speakers-more li").forEach((li, i) => li.style.setProperty("--d", `${Math.min(i * 40, 240)}ms`));
@@ -445,7 +445,7 @@ $("#copy").addEventListener("click", async () => {
 });
 
 // Üyelik penceresi
-put("#join-steps", BIRAI_DATA.membership, (s, i) => `<li><div class="join-label"><span aria-hidden="true">${i + 1}</span><p>${s.text}</p></div><img class="join-shot" src="${s.img}" alt="Üyelik rehberi, ${i + 1}. adım" loading="lazy" decoding="async"></li>`);
+put("#join-steps", BIRAI_DATA.membership, (s, i) => `<li><div class="join-label"><span aria-hidden="true">${i + 1}</span><p>${s.text}</p></div><img class="join-shot" src="${s.img}" alt="Üyelik rehberi, ${i + 1}. adım"></li>`);
 $$("#join-steps img").forEach(img => watch(img, el => { el.outerHTML = '<p class="join-shot">Görsel yüklenemedi</p>'; }));
 $$("[data-join]").forEach(a => a.addEventListener("click", e => {
   e.preventDefault();
@@ -507,4 +507,42 @@ dock.addEventListener("focusin", e => {
   if (canHover.matches && e.target.matches(":focus-visible")) magnify(center(e.target));
 });
 dock.addEventListener("focusout", () => magnify(null));
+
+// ===== GÖRSEL YÜKLEME =====
+// Yüklenen görsel: gri shimmer, gelince yumuşak fade-in (logolar hariç)
+function softLoad(img) {
+  if (img.complete || img.classList.contains("logo")) return;
+  img.classList.add("img-wait");
+  const done = ok => {
+    img.classList.remove("img-wait");
+    if (ok) img.classList.add("img-in");
+  };
+  img.addEventListener("load", () => done(true), { once: true });
+  img.addEventListener("error", () => done(false), { once: true });
+}
+$$("img").forEach(softLoad);
+// Sonradan eklenen görseller (filtre, pencereler) de aynı geçişi alır
+new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(node => {
+  if (node.nodeType !== 1) return;
+  if (node.tagName === "IMG") softLoad(node);
+  else node.querySelectorAll("img").forEach(softLoad);
+}))).observe(document.body, { childList: true, subtree: true });
+
+// Yükleme ekranı: sayfadaki tüm görseller + üyelik görselleri + yazı tipleri
+const waitImage = img => new Promise((resolve, reject) => {
+  const check = () => img.naturalWidth > 0 ? resolve() : reject(img.src);
+  if (img.complete) return check();
+  img.addEventListener("load", check, { once: true });
+  img.addEventListener("error", check, { once: true });
+});
+const critical = BIRAI_DATA.membership.map(s => {
+  const img = new Image();
+  img.src = s.img;
+  return img;
+});
+const fonts = ['400 1em "Plus Jakarta Sans"', '800 1em "Plus Jakarta Sans"', '400 1em "JetBrains Mono"'];
+Promise.allSettled([
+  ...[...document.images, ...critical].map(waitImage),
+  Promise.allSettled(fonts.map(f => document.fonts.load(f, "Aağışİ"))).then(() => document.fonts.ready)
+]).then(() => window.finishPreloader?.());
 });

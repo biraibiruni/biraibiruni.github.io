@@ -23,13 +23,13 @@ html.loading{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#preloader{transition:opacity .2s,visibility .2s}#preloader.done{transform:none}}
 </style>
 <noscript><style>#preloader{display:none}html.loading{overflow:auto}</style></noscript>
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 <div id="preloader" role="status" aria-label="Yükleniyor"><img src="img/logo.webp" alt="" onerror="this.style.visibility='hidden'"><div class="pre-bar"><i></i></div></div>
 <script>
 (() => {
-  const box = document.getElementById("preloader"), start = performance.now();
+  const box = document.getElementById("preloader");
   let finished = false, startHeroAnimations;
   window.heroReady = new Promise(resolve => { startHeroAnimations = resolve; });
   const finish = () => {
@@ -43,16 +43,10 @@ html.loading{overflow:hidden}
       setTimeout(() => box.remove(), 600);
     }, 200);
   };
-  const loaded = img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = img.onerror = r; });
-  addEventListener("DOMContentLoaded", () => setTimeout(() => {
-    const fonts = ['400 1em "Plus Jakarta Sans"', '800 1em "Plus Jakarta Sans"', '400 1em "JetBrains Mono"'];
-    const images = [...document.querySelectorAll("img.logo"), document.querySelector("#slides img")].filter(Boolean);
-    Promise.allSettled([
-      Promise.allSettled(fonts.map(f => document.fonts.load(f, "Aağışİ"))).then(() => document.fonts.ready),
-      ...images.map(loaded)
-    ]).then(() => setTimeout(finish, Math.max(0, 1600 - (performance.now() - start))));
-  }));
-  setTimeout(finish, 6000); // yavaş ağda veya hata durumunda ekran takılı kalmasın
+  // Görselleri app.js bekler ve bitince bunu çağırır
+  window.finishPreloader = finish;
+  // Güvenlik: görsel takılsa veya app.js çalışmasa bile en geç 5. saniyede açılır
+  setTimeout(finish, 5000);
 })();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -224,7 +218,7 @@ html.loading{overflow:hidden}
 </div></dialog>
 
 <script src="data.js?v=15"></script>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 <script src="certificates.js?v=3"></script>
 </body>
 </html>
