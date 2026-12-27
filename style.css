@@ -794,10 +794,8 @@ html.lock #join-modal .cta::before,html.lock #join-modal .cta::after{animation-p
 /* Üyelik CTA kartı: telefon düzeni */
 @media(max-width:768px){
 #join-modal .cta{margin-top:24px;padding:24px 18px}
-#join-modal .cta p{font-size:13px;line-height:1.5;margin-bottom:18px}
+#join-modal .cta p{font-size:13px;line-height:1.45;margin-bottom:18px;text-wrap:balance}
 #join-modal .cta p br{display:none}
-#join-modal .cta p span{display:block;text-wrap:balance}
-#join-modal .cta p span~span{margin-top:8px}
 #join-modal .cta .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;white-space:nowrap;font-size:14px;padding:12px 20px}
 }
 @media(max-width:389px){
