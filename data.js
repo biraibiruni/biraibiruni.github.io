@@ -159,6 +159,54 @@ const CERTIFICATE_CONFIG = {
       ],
       name: { prefix: "Sayın ", x: 1005, y: 727, maxWidth: 1540, size: 70, minSize: 26, weight: 700, family: "CertSans", color: "#404040" },
       code: { x: 1005, y: 1270, maxWidth: 700, size: 22, minSize: 16, weight: 500, family: "JetBrains Mono", color: "#404040" }
+    },
+    {
+      id: "deep-learning-101-2026",
+      title: "Deep Learning 101: Yapay Zeka Nasıl Öğrenir?",
+      date: "28.10.2026",
+      imageUrl: "img/sertifika-sablon.png?v=2", // tüm etkinliklerde kullanılabilir boş şablon
+      participants: "data/katilimcilar/deep-learning-101.txt", // her etkinliğe ayrı .txt
+      // Gövde metni: {date} ve {title} yukarıdan gelir; { b: "..." } kalın yazılır
+      lines: [
+        { x: 1005, y: 919, maxWidth: 1540, size: 28.5, family: "CertSans", color: "#404040",
+          parts: ["{date} tarihinde Biruni Üniversitesi BirAI Yapay Zeka Topluluğu tarafından gerçekleştirilen"] },
+        { x: 1005, y: 980, maxWidth: 1540, size: 28.5, family: "CertSans", color: "#404040",
+          parts: ["\" ", { b: "{title}" }, " \" etkinliğine katılarak bu belgeyi almaya hak kazanmıştır."] }
+      ],
+      name: { prefix: "Sayın ", x: 1005, y: 727, maxWidth: 1540, size: 70, minSize: 26, weight: 700, family: "CertSans", color: "#404040" },
+      code: { x: 1005, y: 1270, maxWidth: 700, size: 22, minSize: 16, weight: 500, family: "JetBrains Mono", color: "#404040" }
+    },
+    {
+      id: "linkedin-egitimi-2026",
+      title: "LinkedIn Eğitimi: Kariyer Canavarı Olmak",
+      date: "11.11.2026",
+      imageUrl: "img/sertifika-sablon.png?v=2", // tüm etkinliklerde kullanılabilir boş şablon
+      participants: "data/katilimcilar/linkedin-egitimi.txt", // her etkinliğe ayrı .txt
+      // Gövde metni: {date} ve {title} yukarıdan gelir; { b: "..." } kalın yazılır
+      lines: [
+        { x: 1005, y: 919, maxWidth: 1540, size: 28.5, family: "CertSans", color: "#404040",
+          parts: ["{date} tarihinde Biruni Üniversitesi BirAI Yapay Zeka Topluluğu tarafından gerçekleştirilen"] },
+        { x: 1005, y: 980, maxWidth: 1540, size: 28.5, family: "CertSans", color: "#404040",
+          parts: ["\" ", { b: "{title}" }, " \" etkinliğine katılarak bu belgeyi almaya hak kazanmıştır."] }
+      ],
+      name: { prefix: "Sayın ", x: 1005, y: 727, maxWidth: 1540, size: 70, minSize: 26, weight: 700, family: "CertSans", color: "#404040" },
+      code: { x: 1005, y: 1270, maxWidth: 700, size: 22, minSize: 16, weight: 500, family: "JetBrains Mono", color: "#404040" }
+    },
+    {
+      id: "zirve-2026",
+      title: "BirAI Yapay Zeka Zirvesi 2026",
+      date: "10.12.2026",
+      imageUrl: "img/sertifika-sablon.png?v=2", // tüm etkinliklerde kullanılabilir boş şablon
+      participants: "data/katilimcilar/zirve-2026.txt", // her etkinliğe ayrı .txt
+      // Gövde metni: {date} ve {title} yukarıdan gelir; { b: "..." } kalın yazılır
+      lines: [
+        { x: 1005, y: 919, maxWidth: 1540, size: 28.5, family: "CertSans", color: "#404040",
+          parts: ["{date} tarihinde Biruni Üniversitesi BirAI Yapay Zeka Topluluğu tarafından gerçekleştirilen"] },
+        { x: 1005, y: 980, maxWidth: 1540, size: 28.5, family: "CertSans", color: "#404040",
+          parts: ["\" ", { b: "{title}" }, " \" etkinliğine katılarak bu belgeyi almaya hak kazanmıştır."] }
+      ],
+      name: { prefix: "Sayın ", x: 1005, y: 727, maxWidth: 1540, size: 70, minSize: 26, weight: 700, family: "CertSans", color: "#404040" },
+      code: { x: 1005, y: 1270, maxWidth: 700, size: 22, minSize: 16, weight: 500, family: "JetBrains Mono", color: "#404040" }
     }
   ]
 };
