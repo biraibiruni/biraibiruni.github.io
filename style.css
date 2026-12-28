@@ -620,7 +620,7 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 @media(prefers-reduced-motion:reduce){#e-extra,#e-extra.open,#e-speakers-more li,#e-extra.open li,.btn-more .i{transition:none}}
 
 /* Sertifika penceresi */
-#cert-modal{width:min(520px,94vw);max-width:94vw;max-height:min(90vh,90dvh);overflow:hidden;background:#f5f5f7;border-color:#0000002e;border-radius:12px;box-shadow:0 30px 70px #00143259,0 4px 14px #00143226}
+#cert-modal{width:min(720px,92vw);max-width:92vw;max-height:min(90vh,90dvh);overflow:hidden;background:#f5f5f7;border-color:#0000002e;border-radius:12px;box-shadow:0 30px 70px #00143259,0 4px 14px #00143226}
 #cert-modal[open]{display:flex;flex-direction:column}
 #cert-modal>.title{flex:none;border-radius:11px 11px 0 0;font-weight:700}
 #cert-modal .lights i:nth-of-type(1){background:#FFBD2E}#cert-modal .lights i:nth-of-type(2){background:#27C93F}
@@ -628,7 +628,7 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 /* Kaydırılan orta alan; yüksekliği JS ayarlar, geçişi CSS yapar */
 .cert-scroll{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;transition:height .32s cubic-bezier(.22,1,.36,1)}
 .cert-scroll.sizing{overflow:hidden}
-.cert-inner{display:flow-root;padding:18px 22px 22px}
+.cert-inner{display:flow-root;padding:22px 28px 28px}
 
 /* Segmented control: beyaz kart aktif sekmenin altına kayar */
 .cert-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(320px,100%);margin:0 auto;padding:2px;border-radius:9px;background:#e3e3e8;box-shadow:inset 0 1px 2px #0000001a}
@@ -658,7 +658,7 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 #cert-msg{text-align:center;font-size:.85rem;color:#6e6e73}
 #cert-msg:not(:empty){margin-top:14px}
 #cert-result{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px;padding:12px;background:#fff;border:1px solid #0000000f;border-radius:12px}
-#cert-canvas{justify-self:center;max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:6px;box-shadow:0 0 0 1px #00000014,0 6px 18px #0000001f}
+#cert-canvas{justify-self:center;max-width:100%;max-height:54vh;max-height:54dvh;width:auto;height:auto;border-radius:6px;box-shadow:0 0 0 1px #00000014,0 6px 18px #0000001f}
 .cert-code{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid #0000000f;border-radius:9px;background:#f5f5f7}
 #cert-modal #cert-code{flex:1;min-width:0;padding:6px 9px;border:0;background:none;color:var(--ink);font-size:.88rem;text-overflow:ellipsis}
 #cert-copy{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:9.2em;min-height:32px;padding:4px 10px;border:1px solid #0000001a;border-radius:7px;background:#fff;color:var(--blue);font:700 .78rem 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 1px 2px #0014321a;cursor:pointer}
@@ -698,12 +698,11 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 .dd-option.active small{color:#ffffffd9}
 @media(prefers-reduced-motion:reduce){.dd-list:popover-open{animation:none}}
 /* Doğrulama sonuç kartı */
-#cert-modal:has(#cert-verify:not([hidden])){width:min(640px,94vw)}
 #cert-verify{margin-top:14px;padding:16px;text-align:left;background:linear-gradient(180deg,#ffffff,#fffffff0 55%,#f7f8fa);border:1px solid #0000001a;border-radius:12px;box-shadow:inset 0 1px 0 #fff,0 8px 24px #00143217;animation:cert-in .28s cubic-bezier(.22,1,.36,1) both}
 .cv-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding-bottom:10px;border-bottom:1px solid #00000012}
 .cv-ok{padding:2px 10px;border:1px solid #1e7a3433;border-radius:99px;background:#e8f7ec;color:#1b6e30;font-size:.78rem;font-weight:700}
 .cv-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font:500 .76rem 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;color:#56565c}
-#cv-name{margin-top:12px;font-size:1.45rem;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+#cv-name{overflow-wrap:anywhere;margin-top:12px;font-size:1.45rem;font-weight:800;line-height:1.25;letter-spacing:-.01em}
 #cv-title{margin-top:2px;font-size:.86rem;color:#6e6e73}
 #cv-canvas{display:block;width:100%;height:auto;margin-top:14px;border-radius:6px;box-shadow:0 0 0 1px #00000017,0 6px 18px #0000001f}
 #cert-msg.is-error{padding:9px 12px;border:1px solid #c9231c33;border-radius:9px;background:#fff1f0;color:#b01f19;font-weight:600}
@@ -717,13 +716,6 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 #cert-modal:has(#cert-check:not([hidden])) .cert-foot [data-for="check"]{display:revert}
 #cert-modal:has(#cert-check:not([hidden])) .cert-foot .btn[data-for="check"]{display:inline-block}
 
-@media(max-width:480px){
-.cert-inner{padding:14px 14px 18px}
-.cert-row{grid-template-columns:minmax(0,1fr);gap:0;padding:9px 8px 6px}
-.cert-row>span{padding:0 8px;font-size:.76rem;color:#6e6e73}
-.cert-row+.cert-row::before{left:16px}
-.cert-foot{padding:10px 14px}
-}
 @media(max-width:768px){nav.open a:nth-child(6){transition-delay:.125s}}
 @media(prefers-reduced-motion:reduce){.cert-scroll,.cert-seg::before,.cert-seg button{transition:none}#cert-modal form:not([hidden]),#cert-result:not([hidden]),#cert-verify,#cert-tip{animation:none}}
 
@@ -751,14 +743,27 @@ dialog .x-close::after{inset:-12px}
 /* Klavye açıkken (sınıfı certificates.js ekler) pencere görünen alanın üstüne oturur */
 #cert-modal.kb{margin-top:calc(var(--vv-top) + 8px);margin-bottom:auto;max-height:calc(var(--vv-h) - 16px)}
 }
-@media(max-width:480px){
+@media(min-width:641px) and (max-width:700px){.cert-inner{padding-inline:18px}#cert-modal .dd-btn{font-size:.92rem}}
+/* Sertifika penceresi: telefon ve dar ekran */
+@media(max-width:640px){
+#cert-modal{width:calc(100% - 24px);max-width:100%}
+.cert-inner{padding:14px 14px 18px}
+.cert-seg{display:flex;width:100%}
+.cert-seg button{flex:1;min-width:0}
+.cert-row{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:9px 8px 6px}
+.cert-row>span{padding:0 8px;font-size:.76rem;color:#6e6e73}
+#cert-modal .dd-btn{font-size:.92rem;white-space:normal}
+.dd-value{overflow-wrap:anywhere}
 .cert-actions{grid-template-columns:minmax(0,1fr)}
+#cert-result #cert-li{white-space:normal}
 #cert-tip{flex-direction:column;align-items:flex-start;gap:2px}
-#cert-verify{padding:12px}
-#cv-name{font-size:1.25rem}
-.cert-foot{flex-direction:column-reverse;align-items:stretch;gap:6px;text-align:center}
+.cert-foot{flex-direction:column-reverse;align-items:stretch;gap:6px;padding:10px 14px;text-align:center}
 #cert-modal .cert-foot .btn{margin:0;width:100%}
 #cert-modal.kb .cert-foot small{display:none}
+}
+@media(max-width:480px){
+#cert-verify{padding:12px}
+#cv-name{font-size:1.25rem}
 }
 
 /* Telefon Dock: sosyal ikonlar gizli, kalan 8 ikon daha büyük (<600px; tabletlerde görünür) */

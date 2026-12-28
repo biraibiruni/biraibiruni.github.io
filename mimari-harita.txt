@@ -76,6 +76,7 @@ Pencere             → index.html (cert-modal)
 Ayarlar             → data.js (CERTIFICATE_CONFIG): şablon yolu, ad ve kod konumu, yazı tipi
 İşlemler            → app.js sonundaki "SERTİFİKA SİSTEMİ" bölümü
 Görünüm             → style.css (cert- sınıfları)
+Pencere genişliği   → style.css (#cert-modal: masaüstü 720px; ≤640px mobil düzeni)
 Katılımcılar        → data/katilimcilar/*.txt (etkinlik başına bir dosya)
 Satır biçimi        → Ad Soyad, e-posta (veya SHA-256 özeti), KOD
 E-posta özeti       → tarayıcı konsolunda: await BiraiCert.hash("ornek@eposta.com")
