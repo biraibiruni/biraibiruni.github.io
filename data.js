@@ -15,7 +15,7 @@ const BIRAI_DATA = {
   manifesto: "Teknolojiyi sadece kullanan bir nesil olmanın ötesinde; nasıl çalıştığını merak eden, kendi sorusunu soran ve cevabını birlikte inşa eden bir topluluğuz. BirAI, yalnızca algoritmaların değil; fikirlerin, estetiğin ve cesur denemelerin buluştuğu yer. Farklı disiplinlerden gelen öğrencileri ortak bir merak etrafında topluyor, geleceği bugünden tasarlıyoruz.",
   email: "biraibiruni@gmail.com",
   links: { instagram: "https://www.instagram.com/biraibiruni/", linkedin: "https://www.linkedin.com/company/birai-campus", form: "https://forms.gle/YL6ks4fstUYQLT9H9" },
-  stats: [["1.000+","Katılımcı & Takipçi"],["12+","Zirve Konuşmacısı"],["7+","Gerçekleşen Etkinlik"],["Açık","Çekirdek Ekip"]],
+  stats: [["1.000+","Katılımcı & Takipçi"],["12+","Zirve Konuşmacısı"],["7+","Gerçekleşen Etkinlik"],["","Çekirdek Ekip"]],
   pillars: [
     ["Uygulamalı Yapay Zeka & Derin Öğrenme","Teoriden pratiğe atölye ve bootcamp’ler."],
     ["Zirveler & Kariyer Günleri","Sektörün öncü isimleriyle yüz yüze buluşmalar."],

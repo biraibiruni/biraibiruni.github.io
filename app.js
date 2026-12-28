@@ -282,7 +282,9 @@ playSlides();
 
 Object.entries(BIRAI_DATA.socialNames).forEach(([k, v]) => { $(`[data-name="${k}"]`).textContent = v; });
 $("#manifesto").textContent = BIRAI_DATA.manifesto;
-put("#stats", BIRAI_DATA.stats, ([v, l]) => `<div><b>${v}</b><span class="mono">${l}</span></div>`);
+// Değeri boş istatistik, data.js'teki toplam benzersiz ekip üyesi sayısıyla dolar
+const teamTotal = new Set([...BIRAI_DATA.coreTeam, ...BIRAI_DATA.departments.flatMap(d => d.members)].map(m => m.name)).size;
+put("#stats", BIRAI_DATA.stats, ([v, l]) => `<div><b>${v || teamTotal + "+"}</b><span class="mono">${l}</span></div>`);
 put("#pillars", BIRAI_DATA.pillars, ([t, d], i) => `<div class="card"><span class="num mono">0${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`);
 // Başlık ve sayaç, yükleme ekranı kalkana kadar başlangıç halinde bekler
 const heroReady = window.heroReady || Promise.resolve();
@@ -359,7 +361,9 @@ put("#team", BIRAI_DATA.coreTeam, m => `<div class="card member">${pic(m.photo, 
 $$("#team .portrait img").forEach(img => watch(img, el => {
   el.outerHTML = `<span class="orb">${initials(el.closest(".member").querySelector("h3").textContent)}</span>`;
 }));
-$("#team").insertAdjacentHTML("beforeend", `<button type="button" class="card more-team" id="open-team" aria-haspopup="dialog"><span class="orb">+${others}</span><strong>Daha Fazla</strong><span class="btn aqua">Tüm Ekibi Gör</span></button>`);
+// Klasör kartı
+const folder = `<svg class="folder" viewBox="0 0 96 76" aria-hidden="true"><defs><linearGradient id="fold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#A9DCFF"/><stop offset="1" stop-color="#2F7FD8"/></linearGradient></defs><path fill="#3B82CF" d="M4 12q0-7 7-7h23q4 0 7 4l4 5h40q7 0 7 7v45H4z"/><rect x="2" y="21" width="92" height="53" rx="6" fill="url(#fold)" stroke="#1F62AE"/><path d="M6 23.5h84" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>`;
+$("#team").insertAdjacentHTML("beforeend", `<button type="button" class="card more-team" id="open-team" aria-haspopup="dialog">${folder}<span class="mt-text"><strong>+${others} Ekip Üyesi</strong><small>${BIRAI_DATA.departments.length} Departman</small></span><span class="btn aqua">Tüm Ekibi Gör${icon("next")}</span></button>`);
 // Departman penceresi: solda ad + rol, sağda bölüm · sınıf. "Üye" rozetsiz, soluk yazılır
 const memberRow = m => `<li><span class="m-who"><b>${m.name}</b><span class="${m.role === "Üye" ? "m-tag" : "m-role"}">${m.role}</span></span><span class="m-dept">${m.dept.replace("•", "·")}</span></li>`;
 put("#departments", BIRAI_DATA.departments, (d, i) => {
@@ -397,19 +401,29 @@ $("#email").textContent = BIRAI_DATA.email;
 const state = { upcoming: "Tümü", past: "Tümü" };
 const LIMIT = 6;
 let expanded = false;
+let isAnimating = false; // aç/kapat sürerken tıklama kilitli
+function updateMore(count) {
+  const more = $("#more");
+  more.innerHTML = `<span>${expanded ? "Daha Az Göster" : `Daha Fazla Göster (+${count})`}</span>${icon("up")}`;
+  more.setAttribute("aria-expanded", expanded);
+}
 const mobileView = window.matchMedia("(max-width: 768px)"); // mobilde arşivin tamamı yatay şeritte
 function render(k) {
   const list = BIRAI_DATA[k].map((e, i) => ({ ...e, i }))
     .filter(e => state[k] === "Tümü" || e.cat === state[k]);
-  const shown = k === "past" && !expanded && !mobileView.matches ? list.slice(0, LIMIT) : list;
+  const shown = list;
   if (k === "past") {
-    const more = $("#more");
-    more.hidden = list.length <= LIMIT;
-    more.innerHTML = `<span>${expanded ? "Daha Az Göster" : `Daha Fazla Göster (+${list.length - LIMIT})`}</span>${icon("up")}`;
-    more.setAttribute("aria-expanded", expanded);
+    $("#more").hidden = list.length <= LIMIT;
+    updateMore(list.length - LIMIT);
   }
   put("#" + k, shown, e => `<article class="card ev${k === "past" ? " clickable" : ""}"${k === "past" ? ` data-past="${e.i}"` : ""}><span class="status mono">${e.date}</span>${k === "past" ? pic(e.img || e.images?.[0], catArt(e.cat)) : ""}<span class="mono">${icon("cal")}${e.cat}</span><h3>${e.title}</h3><p>${e.desc}</p><p class="place">${e.place ? icon("pin") + e.place : ""}</p>${k === "upcoming" ? `<button class="btn aqua" data-event="${e.i}">Detaylar ${icon("next")}</button>` : `<button type="button" class="ev-open" aria-haspopup="dialog">Fotoğrafları &amp; Detayları Gör ${icon("next")}</button>`}</article>`);
   $$(`#${k} .pic img`).forEach(img => watch(img, el => { el.outerHTML = catArt(BIRAI_DATA[k][el.closest("[data-past]").dataset.past].cat); }));
+  // Masaüstü/tablet: LIMIT sonrası kartlar ayrı bir kapsayıcıda; ilk kartlara bir daha dokunulmaz
+  if (k === "past" && !mobileView.matches && list.length > LIMIT) {
+    const extra = Object.assign(document.createElement("div"), { id: "archive-extra-grid", className: "g3", hidden: !expanded });
+    extra.append(...[...$("#past").children].slice(LIMIT));
+    $("#past").append(extra);
+  }
   const empty = !list.length;
   if (empty) $("#" + k).innerHTML = k === "upcoming" ? "" : "<p>Bu seçime uygun kayıt yok. Başka bir kategori deneyin.</p>";
   // Yaklaşan programın sonunda öneri kartı; kategori boşsa tek başına, ortada durur
@@ -429,7 +443,7 @@ function swap(k) {
     render(k);
     box.scrollLeft = 0; // mobil yatay şerit başa döner
     box.classList.remove("fading");
-    [...box.children].forEach(el => {
+    [...box.children].filter(el => !el.hidden).forEach(el => {
       el.classList.add("swap-in");
       el.addEventListener("animationend", () => el.classList.remove("swap-in"), { once: true });
     });
@@ -455,16 +469,33 @@ $$("[data-filter]").forEach(box => {
 });
 // Ekran mobil sınırını geçince arşiv yeniden çizilir (ör. tableti döndürme)
 mobileView.addEventListener("change", () => render("past"));
-$("#more").addEventListener("click", () => {
-  expanded = !expanded;
-  render("past");
-  if (!expanded) return $("#more").scrollIntoView({ block: "nearest" });
-  // Yeni gelen kartlar sırayla aşağıdan yukarı belirir
-  $$("#past .ev").slice(LIMIT).forEach((card, i) => {
-    card.style.animationDelay = `${i * 80}ms`;
-    card.classList.add("enter");
-    card.addEventListener("animationend", () => { card.classList.remove("enter"); card.style.animationDelay = ""; }, { once: true });
-  });
+$("#more").addEventListener("click", async () => {
+  const extra = $("#archive-extra-grid");
+  if (isAnimating || !extra) return;
+  const opening = !expanded;
+  const count = extra.children.length;
+  expanded = opening;
+  if (reduceMotion.matches) {
+    extra.hidden = !opening;
+    updateMore(count);
+    return;
+  }
+  isAnimating = true;
+  extra.hidden = false;
+  extra.classList.add("animating");
+  const gap = parseFloat(getComputedStyle($("#past")).rowGap) || 0;
+  // Kapalı hâlde satır aralığı da geri alınır; sonda sıçrama olmaz
+  const closed = { height: "0px", marginTop: `${-gap}px`, opacity: 0, transform: `translateY(${opening ? 12 : -8}px)` };
+  const open = { height: `${extra.offsetHeight}px`, marginTop: "0px", opacity: 1, transform: "translateY(0)" };
+  const anim = extra.animate(opening ? [closed, open] : [open, closed], { duration: 280, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+  await anim.finished.catch(() => {});
+  if (extra.isConnected) { // bu sırada filtre değiştiyse liste zaten yenilendi
+    extra.hidden = !expanded;
+    updateMore(count);
+  }
+  anim.cancel();
+  extra.classList.remove("animating");
+  isAnimating = false;
 });
 
 // Etkinlik detay penceresi
