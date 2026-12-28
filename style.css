@@ -664,17 +664,17 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 #cert-copy{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:9.2em;min-height:32px;padding:4px 10px;border:1px solid #0000001a;border-radius:7px;background:#fff;color:var(--blue);font:700 .78rem 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 1px 2px #0014321a;cursor:pointer}
 #cert-copy::before{content:"";flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M15 5V4H4v11h1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M15 5V4H4v11h1'/%3E%3C/svg%3E") center/contain no-repeat}
 .cert-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-#cert-result #cert-li,#cert-result .cert-dl .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 10px;white-space:nowrap}
-#cert-result #cert-li{border-radius:8px;text-decoration:none}
-#cert-result #cert-li{padding-block:4px}
+#cert-result #cert-li{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:4px 10px;border-radius:8px;text-decoration:none;white-space:nowrap}
 #cert-li .icon-box{width:28px;height:28px;border-radius:7px}
 #cert-li .icon-box svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
-.cert-dl{display:grid;grid-template-columns:1fr 1fr}
-#cert-result .cert-dl .btn{border-radius:0;box-shadow:inset 0 1px 0 #fff,0 2px 4px #00143222;transform:none}
-#cert-result .cert-dl .btn:first-child{border-radius:8px 0 0 8px}
-#cert-result .cert-dl .btn:last-child{border-radius:0 8px 8px 0;border-left:0}
-#cert-result .cert-dl .btn:active{filter:brightness(.95)}
-#cert-result .cert-dl .btn:focus-visible{outline-offset:-4px}
+/* PDF | PNG: çerçeve, gölge ve cam zemin yalnızca kapsayıcıda */
+.cert-dl{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:linear-gradient(#fff,#F4F6F8 48%,#DDE2E9 52%,#F7F9FB);box-shadow:inset 0 1px 0 #fff,0 2px 4px #00143222}
+#cert-modal #cert-result .cert-dl .btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin:0;padding:7px 10px;border:0;border-radius:0;background:none;box-shadow:none;filter:none;transform:none;white-space:nowrap}
+#cert-modal #cert-result .cert-dl .btn+.btn{border-left:1px solid #0014321f}
+#cert-modal #cert-result .cert-dl .btn:active{background:#00143214}
+#cert-modal #cert-result .cert-dl .btn:focus-visible{outline-offset:-3px}
+@media(hover:hover){#cert-modal #cert-result .cert-dl .btn:hover{background:#0071e30f}}
+@media(max-width:768px){#cert-modal #cert-result .cert-dl .btn{min-height:42px}}
 /* Önizleme koruması: sağ tık, sürükleme ve basılı tutup kaydetme kapalı */
 .cert-shot{display:grid;grid-template-columns:minmax(0,1fr);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cert-shot canvas{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
