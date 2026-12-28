@@ -9,12 +9,22 @@ const setUrl = (method, route, state = null) => {
 };
 history.scrollRestoration = "manual";
 
+// Doğrulama linki: /sertifika/dogrulama/<KOD> veya ?dogrula=<KOD>
+const startCode = (() => {
+  const path = location.pathname.match(/^\/sertifika\/dogrulama\/([^/]+)\/?$/i);
+  let code = path ? path[1] : new URLSearchParams(location.search).get("dogrula") || "";
+  if (path) try { code = decodeURIComponent(code); } catch { /* bozuk kodlama: olduğu gibi */ }
+  return code.trim().slice(0, 64);
+})();
+
 // İlk adres: 404.html'den gelen ?p=…, eski #bölüm bağlantıları veya doğrudan yol
 const startRoute = (() => {
   const query = new URLSearchParams(location.search);
   const old = location.hash.slice(1);
   let route = query.get("p") ?? (old && isRoute(old) ? old : location.pathname);
   route = routeOf(route);
+  // Adres /sertifika?dogrula=KOD olur: göreli dosya yolları (img/, data/) bozulmaz, F5 de çalışır
+  if (startCode) { route = "sertifika"; query.set("dogrula", startCode); }
   if (route === "top" || !isRoute(route)) route = "";
   query.delete("p"); // utm vb. diğer parametreler korunur
   const rest = query.toString();
@@ -67,6 +77,7 @@ const syncHeader = () => document.querySelector("header").classList.toggle("navb
 function openDlg(d) {
   clearTimeout(closeTimers.get(d));
   document.documentElement.classList.add("lock");
+  d.dispatchEvent(new Event("dlg:opening"));
   if (!d.open) d.showModal();
   playSlides(); // pencere açıkken slayt durur
   // Tarayıcı ilk odağı kırmızı düğmeye verirse halka takılı kalır; odağı pencerenin kendisine al
@@ -78,6 +89,7 @@ function openDlg(d) {
 function closeDlg(d) {
   if (!d.open) return;
   clearTimeout(closeTimers.get(d));
+  d.dispatchEvent(new Event("dlg:closing"));
   d.classList.remove("is-open");
   syncHeader(); // pencereyle aynı anda geri gelir
   leaveDialogUrl(d);
@@ -746,6 +758,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const modal = $("#cert-modal"), events = CERTIFICATE_CONFIG.events;
   const msg = $("#cert-msg"), result = $("#cert-result"), canvas = $("#cert-canvas");
   const forms = { get: $("#cert-get"), check: $("#cert-check") };
+  const card = $("#cert-verify"), cardCanvas = $("#cv-canvas");
+  const linkedin = $("#cert-li"), tip = $("#cert-tip");
   const JSPDF = "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js";
   let fileName = "sertifika", request = 0; // request: eski bir aramanın geç gelen sonucu yok sayılır
 
@@ -772,7 +786,8 @@ document.addEventListener("DOMContentLoaded", () => {
       .map(p => ({ code: p.pop(), mail: p.pop(), name: p.join(", ") }));
   }
 
-  const clear = () => { request++; msg.textContent = ""; result.hidden = true; };
+  const say = (text, error = false) => { msg.textContent = text; msg.classList.toggle("is-error", error); };
+  const clear = () => { request++; say(""); result.hidden = card.hidden = tip.hidden = true; };
 
   function setTab(tab) {
     clear();
@@ -792,6 +807,7 @@ document.addEventListener("DOMContentLoaded", () => {
     img.src = src;
   });
 
+  // Çizim ayrı bir tuvalde yapılır; geç biten eski bir istek ekrandakini ezmez
   async function draw(ev, name, code) {
     const fields = [[ev.name, (ev.name.prefix || "") + name], [ev.code, code]];
     const lines = (ev.lines || []).map(l => ({ ...l, parts: l.parts.map(p => ({
@@ -803,9 +819,10 @@ document.addEventListener("DOMContentLoaded", () => {
       ...fields.map(([f, text]) => document.fonts.load(`${f.weight} ${f.size}px "${f.family}"`, text).catch(() => {})),
       ...lines.flatMap(l => l.parts.map(p => document.fonts.load(lineFont(l, p, l.size), p.text).catch(() => {})))
     ]);
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    const ctx = canvas.getContext("2d");
+    const sheet = document.createElement("canvas");
+    sheet.width = img.naturalWidth;
+    sheet.height = img.naturalHeight;
+    const ctx = sheet.getContext("2d");
     ctx.drawImage(img, 0, 0);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -831,30 +848,47 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fillStyle = f.color;
       ctx.fillText(text, f.x, f.y, f.maxWidth);
     });
+    return sheet;
   }
+  const show = (target, sheet) => {
+    target.width = sheet.width;
+    target.height = sheet.height;
+    target.getContext("2d").drawImage(sheet, 0, 0);
+  };
+
+  // LinkedIn "Lisanslar ve sertifikalar" formunu dolu açan adres
+  const linkedinUrl = (ev, code) => {
+    const [, month, year] = ev.date.split("."); // GG.AA.YYYY
+    const fields = { name: ev.title, organizationId: CERTIFICATE_CONFIG.linkedinOrgId, issueYear: year,
+      issueMonth: Number(month), certId: code, certUrl: CERTIFICATE_CONFIG.verifyBase + encodeURIComponent(code) };
+    return "https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&" +
+      Object.entries(fields).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  };
 
   forms.get.addEventListener("submit", async e => {
     e.preventDefault();
     clear();
     const id = request, ev = events[$("#cert-event").value];
     const name = fold($("#cert-name").value), mail = cleanMail($("#cert-mail").value);
-    msg.textContent = "Kontrol ediliyor…";
+    say("Kontrol ediliyor…");
     try {
       const [list, digest] = await Promise.all([participants(ev), crypto.subtle ? hash(mail) : ""]);
       const p = list.find(x => fold(x.name) === name && (cleanMail(x.mail) === mail || cleanMail(x.mail) === digest));
       if (id !== request) return;
-      if (!p) { msg.textContent = "Kayıt bulunamadı. Ad soyad ve e-postanı kayıttaki gibi yazdığından emin ol."; return; }
-      await draw(ev, p.name, p.code);
+      if (!p) { say("Kayıt bulunamadı. Ad soyad ve e-postanı kayıttaki gibi yazdığından emin ol."); return; }
+      const sheet = await draw(ev, p.name, p.code);
       if (id !== request) return;
+      show(canvas, sheet);
+      linkedin.href = linkedinUrl(ev, p.code);
       fileName = `BirAI-${p.code}`.replace(/[^\w-]+/g, "-");
       $("#cert-code").value = p.code;
       $("#cert-copy").textContent = "Kopyala";
-      msg.textContent = "Sertifikan hazır.";
+      say("Sertifikan hazır.");
       result.hidden = false;
       result.scrollIntoView({ block: "nearest" });
     } catch (err) {
       console.error(err);
-      if (id === request) msg.textContent = "Sertifika hazırlanamadı. Bağlantını kontrol edip tekrar dene.";
+      if (id === request) say("Sertifika hazırlanamadı. Bağlantını kontrol edip tekrar dene.", true);
     }
   });
 
@@ -862,15 +896,32 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     clear();
     const id = request, code = fold($("#cert-query").value);
-    msg.textContent = "Kontrol ediliyor…";
+    say("Kontrol ediliyor…");
+    let ev, p;
     try {
-      const lists = await Promise.all(events.map(async ev => (await participants(ev)).map(p => ({ ...p, title: ev.title }))));
-      const p = lists.flat().find(x => fold(x.code) === code);
-      if (id === request) msg.textContent = p ? `✓ Geçerli sertifika: ${p.name} · ${p.title}` : "Bu kodla eşleşen sertifika bulunamadı.";
+      const lists = await Promise.all(events.map(async ev => (await participants(ev)).map(p => ({ ev, p }))));
+      if (id !== request) return;
+      ({ ev, p } = lists.flat().find(x => fold(x.p.code) === code) || {});
     } catch (err) {
       console.error(err);
-      if (id === request) msg.textContent = "Liste yüklenemedi. Daha sonra tekrar dene.";
+      if (id === request) say("Liste yüklenemedi. Daha sonra tekrar dene.", true);
+      return;
     }
+    if (!p) return say("Geçersiz sertifika kodu", true);
+    let sheet;
+    try { sheet = await draw(ev, p.name, p.code); } catch (err) { console.error(err); }
+    if (id !== request) return;
+    $("#cv-code").textContent = p.code;
+    $("#cv-date").textContent = ev.date;
+    $("#cv-name").textContent = p.name;
+    $("#cv-title").textContent = ev.title;
+    cardCanvas.hidden = !sheet;
+    if (sheet) {
+      show(cardCanvas, sheet);
+      cardCanvas.setAttribute("aria-label", `${p.name} adına düzenlenen sertifika, kod ${p.code}`);
+    }
+    say(sheet ? "" : "Kod geçerli, ancak sertifika görseli yüklenemedi.");
+    card.hidden = false;
   });
 
   $("#cert-copy").addEventListener("click", async () => {
@@ -878,6 +929,13 @@ document.addEventListener("DOMContentLoaded", () => {
     try { await navigator.clipboard.writeText(field.value); $("#cert-copy").textContent = "Kopyalandı"; }
     catch { field.select(); }
   });
+
+  // Bağlantı yeni sekmeyi kendisi açar (açılır pencere engeline takılmaz); burada yalnızca ipucu gösterilir
+  linkedin.addEventListener("click", () => {
+    tip.hidden = false;
+    tip.scrollIntoView({ block: "nearest" });
+  });
+  $("#cert-tip-png").addEventListener("click", () => $("#cert-png").click());
 
   $("#cert-png").addEventListener("click", () => canvas.toBlob(blob => {
     const a = document.createElement("a");
@@ -903,9 +961,36 @@ document.addEventListener("DOMContentLoaded", () => {
       pdf.save(fileName + ".pdf");
     } catch (err) {
       console.error(err);
-      msg.textContent = "PDF oluşturulamadı. PNG olarak indirebilirsin.";
+      say("PDF oluşturulamadı. PNG olarak indirebilirsin.", true);
     }
   });
+
+  // Pencere kapanınca her şey ilk haline döner. Temizlik kapanış animasyonundan sonra yapılır;
+  // kapanırken hemen yeniden açılırsa açılışta yapılır.
+  let dirty = false;
+  const reset = () => {
+    if (!dirty) return;
+    dirty = false;
+    Object.values(forms).forEach(f => f.reset()); // etkinlik seçimi de varsayılana döner
+    setTab("get");
+    canvas.width = canvas.height = cardCanvas.width = cardCanvas.height = 0;
+    cardCanvas.removeAttribute("aria-label");
+    ["#cv-code", "#cv-date", "#cv-name", "#cv-title"].forEach(s => { $(s).textContent = ""; });
+    $("#cert-code").value = "";
+    $("#cert-copy").textContent = "Kopyala";
+    linkedin.removeAttribute("href");
+    fileName = "sertifika";
+  };
+  modal.addEventListener("dlg:closing", () => { dirty = true; request++; }); // bekleyen sonuçlar yok sayılır
+  modal.addEventListener("dlg:opening", reset);
+  modal.addEventListener("close", () => { if (!modal.open) reset(); });
+
+  // Doğrulama linkiyle gelindiyse (pencereyi yönlendirme açtı): sekmeyi seç, kodu yaz, doğrula
+  if (startCode) {
+    setTab("check");
+    $("#cert-query").value = startCode;
+    forms.check.requestSubmit();
+  }
 
   // Mobil klavye açıkken pencere görünen alanın üstüne oturur (style.css: #cert-modal.kb)
   const vv = window.visualViewport;

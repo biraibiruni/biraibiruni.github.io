@@ -23,7 +23,7 @@ html.loading{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#preloader{transition:opacity .2s,visibility .2s}#preloader.done{transform:none}}
 </style>
 <noscript><style>#preloader{display:none}html.loading{overflow:auto}</style></noscript>
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 <div id="preloader" role="status" aria-label="Yükleniyor"><img src="img/logo.webp" alt="" onerror="this.style.visibility='hidden'"><div class="pre-bar"><i></i></div></div>
@@ -206,9 +206,16 @@ html.loading{overflow:hidden}
 </form>
 
 <p id="cert-msg" role="status"></p>
+<article id="cert-verify" aria-labelledby="cv-name" hidden>
+<div class="cv-top"><span class="cv-ok">✓ Geçerli sertifika</span><span class="cv-meta"><span id="cv-code"></span><span id="cv-date"></span></span></div>
+<h3 id="cv-name"></h3>
+<p id="cv-title"></p>
+<canvas id="cv-canvas" role="img"></canvas>
+</article>
 <div id="cert-result" hidden><canvas id="cert-canvas" role="img" aria-label="Sertifika önizlemesi"></canvas>
 <div class="cert-code"><input id="cert-code" readonly aria-label="Doğrulama kodu"><button type="button" class="btn" id="cert-copy">Kopyala</button></div>
-<div class="row"><button type="button" class="btn" id="cert-pdf">PDF İndir</button><button type="button" class="btn aqua" id="cert-png">PNG İndir</button></div></div>
+<div class="cert-actions"><a class="btn" id="cert-li" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>LinkedIn'e Ekle</a><button type="button" class="btn aqua" id="cert-pdf">PDF İndir</button><button type="button" class="btn aqua" id="cert-png">PNG İndir</button></div>
+<div id="cert-tip" role="status" hidden><p>İstersen sertifika görselini LinkedIn’de “Medya ekle” bölümünden yükleyebilirsin.</p><button type="button" id="cert-tip-png">PNG’yi indir</button></div></div>
 </div></div>
 
 <div class="cert-foot">
@@ -251,7 +258,7 @@ html.loading{overflow:hidden}
 <button type="button" class="btn btn-more" id="e-toggle" aria-controls="e-extra" aria-expanded="false" hidden></button></div>
 </div></dialog>
 
-<script src="data.js?v=21"></script>
-<script src="app.js?v=40"></script>
+<script src="data.js?v=22"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>

@@ -14,6 +14,14 @@
   const route = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
   const query = new URLSearchParams(location.search);
   if (routes.includes(route)) query.set("p", route);
+  // /sertifika/dogrulama/<KOD> → /?p=sertifika&dogrula=<KOD>
+  const verify = location.pathname.match(/^\/sertifika\/dogrulama\/([^/]+)\/?$/i);
+  if (verify) {
+    let code = verify[1];
+    try { code = decodeURIComponent(code); } catch { /* bozuk kodlama: olduğu gibi */ }
+    query.set("p", "sertifika");
+    query.set("dogrula", code);
+  }
   const q = query.toString();
   location.replace("/" + (q ? "?" + q : "")); // bilinmeyen yol ana sayfaya gider
 })();

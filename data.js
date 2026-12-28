@@ -141,6 +141,8 @@ const BIRAI_DATA = {
 /* Sertifika Sistemi. Yeni etkinlik için yalnızca bu CERTIFICATE_CONFIG'e bir kayıt ekleyin.
    x, y ve maxWidth, boş sertifika görselinin piksel değerleridir; x metnin ortasıdır. */
 const CERTIFICATE_CONFIG = {
+  verifyBase: "https://biraibiruni.github.io/sertifika/dogrulama/", // sonuna KOD eklenir
+  linkedinOrgId: "145244803", // linkedin.com/company/145244803
   events: [
     {
       id: "mevlut-dinc-2026",
