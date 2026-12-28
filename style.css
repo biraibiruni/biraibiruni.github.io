@@ -968,6 +968,24 @@ html.rotate-lock,html.rotate-lock body{overflow:hidden;touch-action:none;overscr
 html.rotate-lock body>:not(#rotate),html.rotate-lock body>:not(#rotate) *{visibility:hidden!important}
 
 /* Sertifika yazı tipi: cihazdaki Arial, yoksa aynı ölçülü Liberation Sans (OFL) */
+/* E-posta kartı: telefonda her şey tek satırda */
+@media(max-width:640px){
+#iletisim .g2>*,#iletisim .tile{min-width:0}
+#iletisim .socials{grid-template-columns:minmax(0,1fr)}
+#iletisim .tile.mail{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:12px}
+#iletisim .mail>.icon-box{width:36px;height:36px;flex-shrink:0}
+#iletisim .mail>.icon-box svg{width:18px;height:18px}
+#iletisim .mail-text{flex:1;min-width:0}
+#iletisim #email{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+#iletisim .mail .btn{flex-shrink:0;width:auto;min-width:0;padding:8px 14px;font-size:13px;line-height:1.2}
+}
+@media(max-width:379px){
+#iletisim .tile.mail{gap:6px;padding:10px 8px}
+#iletisim .mail>.icon-box{width:30px;height:30px}
+#iletisim #email{font-size:12px;letter-spacing:-.01em}
+#iletisim .mail .btn{padding:8px;font-size:12px}
+}
+
 @font-face{font-family:"CertSans";font-weight:400;font-style:italic;src:local("Arial Italic"),local("Arial-ItalicMT"),url("fonts/cert-italic.woff") format("woff")}
 @font-face{font-family:"CertSans";font-weight:700;font-style:italic;src:local("Arial Bold Italic"),local("Arial-BoldItalicMT"),url("fonts/cert-bolditalic.woff") format("woff")}
 @font-face{font-family:"CertSans";font-weight:700;font-style:normal;src:local("Arial Bold"),local("Arial-BoldMT"),url("fonts/cert-bold.woff") format("woff")}
