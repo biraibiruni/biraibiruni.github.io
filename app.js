@@ -755,7 +755,11 @@ Promise.allSettled([
 // ===== SERTİFİKA SİSTEMİ =====
 document.addEventListener("DOMContentLoaded", () => {
   const $ = s => document.querySelector(s);
-  const modal = $("#cert-modal"), events = CERTIFICATE_CONFIG.events;
+  const modal = $("#cert-modal");
+  // Etkinlikler data.js'teki sıraya bakılmadan tarihe (GG.AA.YYYY) göre dizilir
+  const NEWEST_FIRST = true; // en eski üstte olsun istenirse: false
+  const dayKey = ev => ev.date.split(".").reverse().join("");
+  const events = [...CERTIFICATE_CONFIG.events].sort((a, b) => dayKey(a).localeCompare(dayKey(b)) * (NEWEST_FIRST ? -1 : 1));
   const msg = $("#cert-msg"), result = $("#cert-result"), canvas = $("#cert-canvas");
   const forms = { get: $("#cert-get"), check: $("#cert-check") };
   const card = $("#cert-verify"), cardCanvas = $("#cv-canvas");
@@ -764,6 +768,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let fileName = "sertifika", request = 0; // request: eski bir aramanın geç gelen sonucu yok sayılır
 
   events.forEach((ev, i) => $("#cert-event").add(new Option(ev.title, i)));
+  macSelect($("#cert-event"), events.map(ev => ev.date));
 
   // Büyük/küçük harf, fazla boşluk ve Türkçe karakter farkı eşleşmeyi bozmasın
   const fold = s => s.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
@@ -1000,6 +1005,123 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.classList.toggle("kb", window.innerHeight - vv.height > 150);
   });
 });
+
+// ===== macOS TARZI AÇILIR MENÜ =====
+// Gizlenen <select> değeri tutmaya devam eder; form, doğrulama ve sıfırlama aynı kalır.
+// Popover desteği olmayan eski tarayıcılarda normal <select> görünür.
+function macSelect(select, notes) {
+  if (!HTMLElement.prototype.showPopover) return;
+  const make = (tag, cls, text = "") => {
+    const el = document.createElement(tag);
+    el.className = cls;
+    el.textContent = text;
+    return el;
+  };
+  const dialog = select.closest("dialog"), row = select.parentElement;
+  const button = make("button", "dd-btn"), value = make("span", "dd-value"), list = make("div", "dd-list");
+  value.id = select.id + "-value";
+  list.id = select.id + "-list";
+  list.popover = "manual"; // üst katmanda açılır: pencerenin kenarında kesilmez
+  list.setAttribute("role", "listbox");
+  list.setAttribute("aria-labelledby", select.getAttribute("aria-labelledby"));
+  button.type = "button";
+  Object.entries({ role: "combobox", "aria-haspopup": "listbox", "aria-expanded": "false", "aria-controls": list.id,
+    "aria-labelledby": `${select.getAttribute("aria-labelledby")} ${value.id}` }).forEach(([k, v]) => button.setAttribute(k, v));
+  button.append(value);
+
+  const options = [...select.options].map((o, i) => {
+    const item = make("div", "dd-option"), text = make("span", "dd-text", o.text);
+    item.id = `${select.id}-option-${i}`;
+    item.setAttribute("role", "option");
+    text.append(make("small", "", notes[i]));
+    item.append(text);
+    item.addEventListener("pointermove", () => highlight(i));
+    item.addEventListener("click", () => choose(i));
+    list.append(item);
+    return item;
+  });
+  select.classList.add("dd-native");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+  select.after(button, list);
+
+  let active = 0;
+  const isOpen = () => button.getAttribute("aria-expanded") === "true";
+  const sync = () => {
+    value.textContent = select.options[select.selectedIndex]?.text || "";
+    options.forEach((o, i) => o.setAttribute("aria-selected", i === select.selectedIndex));
+  };
+  function highlight(i) {
+    active = Math.max(0, Math.min(options.length - 1, i));
+    options.forEach((o, j) => o.classList.toggle("active", j === active));
+    button.setAttribute("aria-activedescendant", options[active].id);
+  }
+  // Satırın altında açılır; yer dar ve üstte daha çoksa yukarı açılır, ekrandan taşmaz
+  function place() {
+    const r = row.getBoundingClientRect(), vv = window.visualViewport;
+    const top = vv?.offsetTop || 0, bottom = top + (vv?.height || window.innerHeight);
+    list.style.width = r.width - 12 + "px";
+    list.style.left = r.left + 6 + "px";
+    list.style.maxHeight = "none";
+    const need = list.scrollHeight + 2, below = bottom - r.bottom - 8, above = r.top - top - 8;
+    const up = need > below && above > below;
+    const height = Math.min(need, up ? above : below);
+    list.style.maxHeight = height + "px";
+    list.style.top = (up ? r.top - height - 2 : r.bottom + 2) + "px";
+  }
+  function open() {
+    if (isOpen()) return;
+    button.setAttribute("aria-expanded", "true");
+    list.showPopover();
+    place();
+    highlight(select.selectedIndex);
+    options[active].scrollIntoView({ block: "nearest" });
+  }
+  function close() {
+    if (!isOpen()) return;
+    button.setAttribute("aria-expanded", "false");
+    button.removeAttribute("aria-activedescendant");
+    list.hidePopover();
+  }
+  function choose(i) {
+    const changed = i !== select.selectedIndex;
+    select.selectedIndex = i;
+    sync();
+    close();
+    button.focus({ preventScroll: true });
+    if (changed) select.dispatchEvent(new Event("input", { bubbles: true })); // eski sonuç temizlenir
+  }
+
+  button.addEventListener("click", () => {
+    button.focus({ preventScroll: true }); // Safari tıklamada odak vermez
+    isOpen() ? close() : open();
+  });
+  button.addEventListener("keydown", e => {
+    const moves = { ArrowDown: active + 1, ArrowUp: active - 1, Home: 0, End: options.length - 1 };
+    if (!isOpen()) {
+      if (!["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) return; // Escape pencereyi kapatır
+      e.preventDefault();
+      return open();
+    }
+    if (e.key === "Tab") return close();
+    if (!(e.key in moves) && !["Enter", " ", "Escape"].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation(); // menü açıkken Escape yalnızca menüyü kapatır
+    if (e.key === "Escape") close();
+    else if (e.key === "Enter" || e.key === " ") choose(active);
+    else { highlight(moves[e.key]); options[active].scrollIntoView({ block: "nearest" }); }
+  });
+  list.addEventListener("pointerdown", e => e.preventDefault()); // odak düğmede kalsın
+  document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !list.contains(e.target)) close(); }, true);
+  const follow = () => { if (isOpen()) place(); };
+  window.addEventListener("resize", follow);
+  window.visualViewport?.addEventListener("resize", follow);
+  dialog.addEventListener("scroll", follow, { capture: true, passive: true });
+  dialog.addEventListener("dlg:closing", close);
+  dialog.addEventListener("close", close);
+  select.form.addEventListener("reset", () => setTimeout(sync)); // değer, olaydan sonra sıfırlanır
+  sync();
+}
 
 /* ===== MOBİL ŞERİT KAYDIRMA ÇUBUĞU ===== */
 ["upcoming", "past"].forEach(id => {

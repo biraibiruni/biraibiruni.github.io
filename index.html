@@ -23,7 +23,7 @@ html.loading{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#preloader{transition:opacity .2s,visibility .2s}#preloader.done{transform:none}}
 </style>
 <noscript><style>#preloader{display:none}html.loading{overflow:auto}</style></noscript>
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
 <div id="preloader" role="status" aria-label="Yükleniyor"><img src="img/logo.webp" alt="" onerror="this.style.visibility='hidden'"><div class="pre-bar"><i></i></div></div>
@@ -192,7 +192,7 @@ html.loading{overflow:hidden}
 <form id="cert-get">
 <p class="cert-desc">Etkinliğe katıldıysan bilgilerini gir; sertifikan anında hazırlansın.</p>
 <div class="cert-group">
-<label class="cert-row"><span>Etkinlik</span><select id="cert-event" required></select></label>
+<div class="cert-row"><span id="cert-event-label">Etkinlik</span><select id="cert-event" aria-labelledby="cert-event-label" required></select></div>
 <label class="cert-row"><span>Ad Soyad</span><input id="cert-name" autocomplete="name" placeholder="Adın ve soyadın" required></label>
 <label class="cert-row"><span>E-posta</span><input id="cert-mail" type="email" autocomplete="email" placeholder="ornek@eposta.com" required></label>
 </div>
@@ -259,6 +259,6 @@ html.loading{overflow:hidden}
 </div></dialog>
 
 <script src="data.js?v=25"></script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>
