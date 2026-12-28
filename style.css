@@ -258,7 +258,7 @@ a.loc:hover{border-color:#0052CC;box-shadow:inset 0 1px 0 #fff,0 0 0 3px #3B99FC
 .mail-text small{display:block;font-size:.78rem;color:var(--gray)}
 .mail-text a{display:block;font-weight:700;overflow-wrap:anywhere}
 .mail-text a:hover{color:#0071e3}
-.mail .btn{flex:none;padding:7px 16px;font-size:.82rem}
+.mail .btn{flex:none;min-width:8.75em;padding:7px 16px;font-size:.82rem;text-align:center;white-space:nowrap}
 @container (max-width:380px){.mail{gap:10px;padding-inline:12px}.mail-text a{font-size:.82rem}.mail .btn{padding:6px 10px}}
 
 /* Daha Fazla Göster: hover'da Aqua */
@@ -659,11 +659,25 @@ nav.open a:nth-child(4){transition-delay:.075s}nav.open a:nth-child(5){transitio
 #cert-msg:not(:empty){margin-top:14px}
 #cert-result{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px;padding:12px;background:#fff;border:1px solid #0000000f;border-radius:12px}
 #cert-canvas{justify-self:center;max-width:100%;max-height:34vh;width:auto;height:auto;border-radius:6px;box-shadow:0 0 0 1px #00000014,0 6px 18px #0000001f}
-.cert-code{display:flex;gap:8px;align-items:center}
-#cert-modal #cert-code{flex:1;min-width:0;padding:7px 12px;border:1px solid #0000000f;border-radius:8px;background:#f5f5f7;color:var(--ink);font-size:.88rem}
-.cert-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
-#cert-result #cert-li{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-right:auto;text-decoration:none;white-space:nowrap}
-#cert-li svg{flex:none;width:15px;height:15px;color:#0A66C2}
+.cert-code{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid #0000000f;border-radius:9px;background:#f5f5f7}
+#cert-modal #cert-code{flex:1;min-width:0;padding:6px 9px;border:0;background:none;color:var(--ink);font-size:.88rem;text-overflow:ellipsis}
+#cert-copy{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:9.2em;min-height:32px;padding:4px 10px;border:1px solid #0000001a;border-radius:7px;background:#fff;color:var(--blue);font:700 .78rem 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 1px 2px #0014321a;cursor:pointer}
+#cert-copy::before{content:"";flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M15 5V4H4v11h1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M15 5V4H4v11h1'/%3E%3C/svg%3E") center/contain no-repeat}
+.cert-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#cert-result #cert-li,#cert-result .cert-dl .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 10px;white-space:nowrap}
+#cert-result #cert-li{border-radius:8px;text-decoration:none}
+#cert-result #cert-li{padding-block:4px}
+#cert-li .icon-box{width:28px;height:28px;border-radius:7px}
+#cert-li .icon-box svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.cert-dl{display:grid;grid-template-columns:1fr 1fr}
+#cert-result .cert-dl .btn{border-radius:0;box-shadow:inset 0 1px 0 #fff,0 2px 4px #00143222;transform:none}
+#cert-result .cert-dl .btn:first-child{border-radius:8px 0 0 8px}
+#cert-result .cert-dl .btn:last-child{border-radius:0 8px 8px 0;border-left:0}
+#cert-result .cert-dl .btn:active{filter:brightness(.95)}
+#cert-result .cert-dl .btn:focus-visible{outline-offset:-4px}
+/* Önizleme koruması: sağ tık, sürükleme ve basılı tutup kaydetme kapalı */
+.cert-shot{display:grid;grid-template-columns:minmax(0,1fr);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cert-shot canvas{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 #cert-tip{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #0a66c233;border-radius:9px;background:#f0f7ff;font-size:.76rem;line-height:1.45;color:#3c3c42;animation:cert-in .28s both}
 #cert-tip p{flex:1;min-width:0}
 #cert-tip button{flex:none;border:0;background:none;padding:6px;color:var(--blue);font:700 .76rem 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
@@ -738,8 +752,7 @@ dialog .x-close::after{inset:-12px}
 #cert-modal.kb{margin-top:calc(var(--vv-top) + 8px);margin-bottom:auto;max-height:calc(var(--vv-h) - 16px)}
 }
 @media(max-width:480px){
-.cert-actions{flex-direction:column;align-items:stretch}
-#cert-result #cert-li{margin-right:0}
+.cert-actions{grid-template-columns:minmax(0,1fr)}
 #cert-tip{flex-direction:column;align-items:flex-start;gap:2px}
 #cert-verify{padding:12px}
 #cv-name{font-size:1.25rem}

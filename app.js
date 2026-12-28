@@ -580,9 +580,17 @@ document.addEventListener("click", ev => {
     openModal("Yakında", "Bu bağlantı henüz eklenmedi.");
   }
 });
+let copyTimer;
 $("#copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(BIRAI_DATA.email); openModal("Kopyalandı", BIRAI_DATA.email); }
-  catch { openModal("E-posta", BIRAI_DATA.email); }
+  const button = $("#copy");
+  try {
+    await navigator.clipboard.writeText(BIRAI_DATA.email);
+    button.textContent = "Kopyalandı";
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { button.textContent = "Kopyala"; }, 2000);
+  } catch {
+    getSelection().selectAllChildren($("#email")); // pano kapalıysa adres elle kopyalanabilsin
+  }
 });
 
 // Üyelik penceresi
@@ -969,6 +977,10 @@ document.addEventListener("DOMContentLoaded", () => {
       say("PDF oluşturulamadı. PNG olarak indirebilirsin.", true);
     }
   });
+
+  // Önizleme görselleri sağ tıkla veya sürüklenerek kaydedilemesin
+  modal.querySelectorAll(".cert-shot").forEach(box =>
+    ["contextmenu", "dragstart"].forEach(type => box.addEventListener(type, e => e.preventDefault())));
 
   // Pencere kapanınca her şey ilk haline döner. Temizlik kapanış animasyonundan sonra yapılır;
   // kapanırken hemen yeniden açılırsa açılışta yapılır.
