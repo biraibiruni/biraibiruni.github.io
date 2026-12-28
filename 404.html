@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BirAI Yapay Zeka Kulübü</title>
+<script>
+/* GitHub Pages bilinmeyen yollarda bu dosyayı gösterir (spa-github-pages mantığı).
+   /sertifika → /?p=sertifika ; app.js adresi yeniden /sertifika yapar.
+   Yeni yol eklerseniz app.js ile birlikte bu listeyi de güncelleyin. */
+(() => {
+  const routes = ["hakkimizda", "program", "arsiv", "ekip", "iletisim", "sertifika", "uyelik"];
+  const route = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+  const query = new URLSearchParams(location.search);
+  if (routes.includes(route)) query.set("p", route);
+  const q = query.toString();
+  location.replace("/" + (q ? "?" + q : "")); // bilinmeyen yol ana sayfaya gider
+})();
+</script>
+</head>
+<body>
+<noscript><a href="/">BirAI ana sayfasına git</a></noscript>
+</body>
+</html>
