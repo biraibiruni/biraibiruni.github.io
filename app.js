@@ -71,11 +71,16 @@ document.addEventListener("selectstart", e => {
 // Pencereler: yumuşak açılış ve kapanış (tüm <dialog>'lar bu iki fonksiyonu kullanır)
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const closeTimers = new WeakMap();
+const opening = new WeakSet(); // açılış animasyonu süren pencereler
 // Üst bar yalnızca Üyelik ve Sertifika pencereleri açıkken gizlenir
 const syncHeader = () => document.querySelector("header").classList.toggle("navbar--hidden",
   !!document.querySelector("#join-modal.is-open, #cert-modal.is-open"));
 function openDlg(d) {
+  if (d.open && d.classList.contains("is-open")) return; // zaten açık
   clearTimeout(closeTimers.get(d));
+  d.classList.remove("is-closing");
+  opening.add(d);
+  setTimeout(() => opening.delete(d), reduceMotion.matches ? 0 : 250);
   document.documentElement.classList.add("lock");
   d.dispatchEvent(new Event("dlg:opening"));
   if (!d.open) d.showModal();
@@ -87,7 +92,8 @@ function openDlg(d) {
   syncHeader();
 }
 function closeDlg(d) {
-  if (!d.open) return;
+  if (!d.open || d.classList.contains("is-closing")) return; // kapanış sürüyor
+  d.classList.add("is-closing");
   clearTimeout(closeTimers.get(d));
   d.dispatchEvent(new Event("dlg:closing"));
   d.classList.remove("is-open");
@@ -105,6 +111,7 @@ $$("dialog").forEach(d => {
   d.addEventListener("pointerdown", ev => { downOutside = ev.target === d && outside(d, ev); });
   d.addEventListener("click", ev => {
     // Konum kontrolü: kaydırma çubuğuna tıklamak arka plan sayılmaz
+    if (opening.has(d)) return; // çift tıklama koruması
     if (ev.target.closest("[data-close]") || (downOutside && ev.target === d && outside(d, ev))) closeDlg(d);
     downOutside = false;
   });
@@ -112,7 +119,7 @@ $$("dialog").forEach(d => {
   d.addEventListener("cancel", e => { e.preventDefault(); closeDlg(d); });
   d.addEventListener("submit", e => { if (e.target.method === "dialog") { e.preventDefault(); closeDlg(d); } }); // yalnızca "Kapat" formu
   d.addEventListener("close", () => {
-    if (!d.open) d.classList.remove("is-open");
+    if (!d.open) d.classList.remove("is-open", "is-closing");
     syncHeader();
     if (!$("dialog[open]")) { document.documentElement.classList.remove("lock"); playSlides(); }
   });
@@ -629,9 +636,22 @@ put("#join-steps", BIRAI_DATA.membership, (s, i) => `<li><div class="join-label"
 $$("#join-steps img").forEach(img => watch(img, el => { el.outerHTML = '<p class="join-shot">Görsel yüklenemedi</p>'; }));
 
 const menu = $("#menu"), nav = $("#nav");
-menu.addEventListener("click", () => menu.setAttribute("aria-expanded", nav.classList.toggle("open")));
-const closeMenu = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", false); };
-nav.addEventListener("click", closeMenu);
+const phone = window.matchMedia("(max-width: 600px)");
+let navTimer;
+function setMenu(open) {
+  if (open === nav.classList.contains("open")) return;
+  clearTimeout(navTimer);
+  nav.classList.toggle("open", open);
+  nav.classList.toggle("closing", !open); // kapanış: 200ms, -10px
+  if (!open) navTimer = setTimeout(() => nav.classList.remove("closing"), 200);
+  menu.setAttribute("aria-expanded", open);
+  document.documentElement.classList.toggle("menu-lock", open && phone.matches);
+}
+const closeMenu = () => setMenu(false);
+menu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+nav.addEventListener("click", e => { if (e.target.closest("a")) closeMenu(); }); // kilit, kaydırmadan önce açılır
+nav.addEventListener("touchstart", () => {}, { passive: true }); // iOS: :active çalışsın
+phone.addEventListener("change", closeMenu);
 // Mobil: menü dışına dokununca veya Escape ile kapanır
 $("#nav-backdrop").addEventListener("click", closeMenu); // tıklamada kapanır: dokunuş arkadaki öğeye geçmez
 // pointerdown: iOS Safari boş alana dokunuşta document'a "click" göndermeyebilir
@@ -656,10 +676,17 @@ function goTo(route) {
   if (route) document.getElementById(route).scrollIntoView(); // yumuşaklık style.css'ten gelir
   else window.scrollTo({ top: 0 });
 }
-function showDialog(route) {
-  const [id, scroller] = DIALOGS[route];
-  openDlg($(id));
-  $(scroller).scrollTop = 0;
+let dialogTimer;
+function showDialog(route, delay = 0) {
+  clearTimeout(dialogTimer);
+  const show = () => {
+    const [id, scroller] = DIALOGS[route], d = $(id);
+    const wasOpen = d.open && d.classList.contains("is-open");
+    openDlg(d);
+    if (!wasOpen) $(scroller).scrollTop = 0;
+  };
+  if (delay) dialogTimer = setTimeout(show, delay);
+  else show();
 }
 // Sertifika / Üyelik kapanınca adres alttaki sayfaya döner
 function leaveDialogUrl(d) {
@@ -679,7 +706,9 @@ document.addEventListener("click", e => {
   const same = route === routeOf(location.pathname);
   if (DIALOGS[route]) {
     if (!same) setUrl("pushState", route, { dialog: true });
-    showDialog(route);
+    // Telefon menüsünden Sertifika: önce menü kapanır, 100ms sonra pencere gelir
+    const wait = route === "sertifika" && link.closest("#nav") && phone.matches && !reduceMotion.matches;
+    showDialog(route, wait ? 100 : 0);
   } else {
     if (!same) setUrl("pushState", route);
     goTo(route);
@@ -688,6 +717,8 @@ document.addEventListener("click", e => {
 
 // Tarayıcının geri / ileri düğmeleri
 window.addEventListener("popstate", () => {
+  clearTimeout(dialogTimer);
+  closeMenu();
   let route = routeOf(location.pathname);
   if (!isRoute(route)) route = "";
   const target = DIALOGS[route] && $(DIALOGS[route][0]);

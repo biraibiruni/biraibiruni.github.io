@@ -1041,14 +1041,24 @@ header .soc .ico:hover,header .soc .ico:focus-visible{color:var(--blue);backgrou
 #archive-extra-grid.animating{overflow:hidden;pointer-events:none}
 
 /* ===== TELEFON İYİLEŞTİRMELERİ (≤600px). Tablet ve masaüstünü etkilemez ===== */
-#nav-backdrop,.nav-soc,.d-short{display:none}
+#nav-backdrop,.nav-soc,.nav-ic,.d-short{display:none}
 @media(max-width:600px){
 /* 1. Menü: header altından inen tam genişlik Aqua panel */
-#nav-backdrop{display:block;position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);cursor:pointer;touch-action:none;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .22s}
-header:has(#nav.open)+#nav-backdrop{opacity:1;visibility:visible;transition:opacity .22s ease}
+#nav-backdrop{display:block;position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);cursor:pointer;touch-action:none;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+header:has(#nav.open)+#nav-backdrop{opacity:1;visibility:visible;transition:opacity .25s cubic-bezier(.22,1,.36,1)}
 nav{left:0;right:0;top:100%;width:100%;height:auto;max-height:calc(100vh - 100%);max-height:calc(100dvh - 100%);overflow-y:auto;overscroll-behavior:contain;gap:0;padding:0;border:0;border-top:1px solid rgba(0,0,0,.08);border-radius:0 0 14px 14px;background:rgba(248,250,252,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 16px 32px rgba(0,20,50,.22)}
+nav{transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
 nav:not(.open){transform:translateY(-12px)}
-nav>a{flex:none;padding:14px 20px;border-radius:0;border-bottom:1px solid rgba(0,0,0,.06)}
+nav.closing:not(.open){transform:translateY(-10px)}
+nav.open{transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.22,1,.36,1),visibility 0s}
+nav>a,nav.open>a:nth-child(n){display:flex;flex:none;align-items:center;gap:12px;padding:14px 20px;border-radius:0;border-bottom:1px solid rgba(0,0,0,.06);opacity:1;transform:none;transition:background-color .15s;transition-delay:0s;-webkit-tap-highlight-color:transparent}
+nav>a::after{content:"›";margin-left:auto;color:#9aa3b0;font-size:1.35rem;font-weight:400;line-height:0}
+nav>a:hover{background:transparent;color:inherit}
+nav>a.on{background:rgba(0,113,227,.1);color:#0058b8}
+nav>a:active{background:linear-gradient(#e3f0fd,#cfdfef)}
+.nav-ic{display:block;margin:0;color:#68707c;stroke-linecap:round;stroke-linejoin:round}
+nav>a.on .nav-ic,nav>a.on::after{color:#0071e3}
+html.menu-lock{overflow:hidden}
 .nav-soc{display:flex;flex:none;gap:10px;padding:14px 20px 16px;border-top:1px solid rgba(0,0,0,.06)}
 .nav-soc a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #aeb7c4;border-radius:999px;background:linear-gradient(#fff,#f4f6f8 48%,#dde2e9 52%,#f7f9fb);box-shadow:inset 0 1px 0 #fff,0 2px 5px #00143222;color:var(--ink);font-size:.9rem;font-weight:700;opacity:1;transform:none}
 .nav-soc svg{width:18px;height:18px;flex:none}
@@ -1072,6 +1082,12 @@ nav>a{flex:none;padding:14px 20px;border-radius:0;border-bottom:1px solid rgba(0
 /* 5. Dock yansımaları */
 .dk-ref{opacity:.22;-webkit-mask-image:linear-gradient(#000,#0005 50%,transparent 90%);mask-image:linear-gradient(#000,#0005 50%,transparent 90%)}
 }
-@media(max-width:600px) and (prefers-reduced-motion:reduce){#nav-backdrop,header:has(#nav.open)+#nav-backdrop{transition:none}}
+@media(max-width:600px) and (prefers-reduced-motion:reduce){#nav-backdrop,header:has(#nav.open)+#nav-backdrop,nav,nav.open,nav>a,nav.open>a:nth-child(n){transition:none}}
 /* Çok dar telefonlar: yazıyı küçültmek yerine satır kır */
 @media(max-width:359px){#team .meta{white-space:normal}}
+
+/* ===== SERTİFİKA PENCERESİ GEÇİŞİ (tüm ekranlar) ===== */
+#cert-modal{transform:scale(.95) translateY(8px);transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.22,1,.36,1)}
+#cert-modal.is-open{transform:none}
+#cert-modal.is-closing{transform:scale(.96);transition-duration:.2s}
+@media(prefers-reduced-motion:reduce){#cert-modal{transition:none}}
