@@ -357,7 +357,7 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
 const initials = n => n.split(" ").map(w => w[0]).join("");
 const coreNames = new Set(BIRAI_DATA.coreTeam.map(m => m.name));
 const others = new Set(BIRAI_DATA.departments.flatMap(d => d.members.map(m => m.name)).filter(n => !coreNames.has(n))).size;
-put("#team", BIRAI_DATA.coreTeam, m => `<div class="card member">${pic(m.photo, `<span class="orb">${initials(m.name)}</span>`, "portrait")}<h3 class="text-lg font-bold">${m.name}</h3><p class="meta role text-sm font-semibold">${icon("case")}<span>${m.role}</span></p><p class="meta text-xs text-slate-500">${icon("cap")}<span>${m.dept}</span></p></div>`);
+put("#team", BIRAI_DATA.coreTeam, m => `<div class="card member">${pic(m.photo, `<span class="orb">${initials(m.name)}</span>`, "portrait")}<h3 class="text-lg font-bold">${m.name}</h3><p class="meta role text-sm font-semibold">${icon("case")}<span>${m.role}</span></p><p class="meta text-xs text-slate-500">${icon("cap")}<span>${m.dept.replace(/ • (.*)/, '<span class="dept-sep"> • </span><span class="dept-year">$1</span>')}</span></p></div>`);
 $$("#team .portrait img").forEach(img => watch(img, el => {
   el.outerHTML = `<span class="orb">${initials(el.closest(".member").querySelector("h3").textContent)}</span>`;
 }));
@@ -633,9 +633,10 @@ menu.addEventListener("click", () => menu.setAttribute("aria-expanded", nav.clas
 const closeMenu = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", false); };
 nav.addEventListener("click", closeMenu);
 // Mobil: menü dışına dokununca veya Escape ile kapanır
+$("#nav-backdrop").addEventListener("click", closeMenu); // tıklamada kapanır: dokunuş arkadaki öğeye geçmez
 // pointerdown: iOS Safari boş alana dokunuşta document'a "click" göndermeyebilir
 document.addEventListener("pointerdown", e => {
-  if (window.matchMedia("(max-width: 768px)").matches && !e.target.closest("#nav, #menu")) closeMenu();
+  if (window.matchMedia("(max-width: 768px)").matches && !e.target.closest("#nav, #menu, #nav-backdrop")) closeMenu();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) closeMenu(); });
 // ===== YÖNLENDİRME =====

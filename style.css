@@ -1039,3 +1039,32 @@ header .soc .ico:hover,header .soc .ico:focus-visible{color:var(--blue);backgrou
 /* Arşiv: ek kartların ayrı ızgarası */
 #archive-extra-grid{grid-column:1/-1;gap:inherit}
 #archive-extra-grid.animating{overflow:hidden;pointer-events:none}
+
+/* ===== TELEFON İYİLEŞTİRMELERİ (≤600px). Tablet ve masaüstünü etkilemez ===== */
+#nav-backdrop{display:none}
+@media(max-width:600px){
+/* 1. Menü: karartma + tam boy çekmece */
+#nav-backdrop{display:block;position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);cursor:pointer;touch-action:none;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .22s}
+header:has(#nav.open)+#nav-backdrop{opacity:1;visibility:visible;transition:opacity .22s ease}
+nav{height:calc(100vh - 100% - 6px - 4vw);height:calc(100dvh - 100% - 6px - 4vw - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;border-radius:16px}
+nav:not(.open){transform:translateX(16px)}
+nav a{flex:none}
+
+/* 2. Program ve Arşiv şeritleri */
+#upcoming>*,#past>*{flex-basis:85%}
+#upcoming.has-hbar,#past.has-hbar{padding-bottom:12px}
+
+/* 3. Ekip: eşit kart yüksekliği */
+#team{grid-auto-rows:1fr}
+#team .meta.role,#team .meta.text-slate-500{font-size:.625rem;letter-spacing:-.02em;white-space:nowrap}
+#team .meta .i{display:none}
+.dept-sep{display:none}
+.dept-year{display:block}
+
+/* 4. iChat: avatar ile balon arası */
+.ic-in{gap:14px}
+
+/* 5. Dock yansımaları */
+.dk-ref{opacity:.22;-webkit-mask-image:linear-gradient(#000,#0005 50%,transparent 90%);mask-image:linear-gradient(#000,#0005 50%,transparent 90%)}
+}
+@media(max-width:600px) and (prefers-reduced-motion:reduce){#nav-backdrop,header:has(#nav.open)+#nav-backdrop{transition:none}}
